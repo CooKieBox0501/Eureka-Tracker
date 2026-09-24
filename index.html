@@ -4289,12 +4289,21 @@ const WX_ICON = {
       <hr style="border:none;border-top:1px dashed var(--border);margin:12px 0;">
       <div class="settings-subtitle" style="font-size:11px;">🏝 新島重置</div>
       <label class="sound-row" id="soundResetRow">
-        <span class="sound-label">新島重置提示音</span>
+        <span class="sound-label">新島重置提示音（總開關）</span>
         <label class="switch">
           <input type="checkbox" id="soundResetToggle">
           <span class="slider"></span>
         </label>
       </label>
+      <div class="ba-set-note" style="margin:2px 0 6px;">總開關開啟後，可再各別選擇要收到哪些島的新島提示音。</div>
+      <label class="sound-row"><span class="sound-label" style="padding-left:12px;">└ 常風之地</span>
+        <label class="switch"><input type="checkbox" data-reset-zone="anemos"><span class="slider"></span></label></label>
+      <label class="sound-row"><span class="sound-label" style="padding-left:12px;">└ 恆冰之地</span>
+        <label class="switch"><input type="checkbox" data-reset-zone="pagos"><span class="slider"></span></label></label>
+      <label class="sound-row"><span class="sound-label" style="padding-left:12px;">└ 湧火之地</span>
+        <label class="switch"><input type="checkbox" data-reset-zone="pyros"><span class="slider"></span></label></label>
+      <label class="sound-row"><span class="sound-label" style="padding-left:12px;">└ 豐水之地</span>
+        <label class="switch"><input type="checkbox" data-reset-zone="hydatos"><span class="slider"></span></label></label>
       <label class="sound-row">
         <span class="sound-label">新島重置 — 音效</span>
         <div style="display:flex; gap:6px; flex:1; justify-content:flex-end; align-items:center;">
@@ -8216,7 +8225,8 @@ async function processAuthCallback() {
     volume: 50,
     perNm: {},
     baShow: {},         // 兵武塔顯示開關 {jelly:bool, desk:bool}，預設關
-    resetEnabled: true, // 新島重置提示音，預設開
+    resetEnabled: true, // 新島重置提示音總開關，預設開
+    resetZones: { anemos: true, pagos: true, pyros: true, hydatos: true }, // v2.8.5：四島各自開關，預設全開
     // 四情境各自選音效：'duduDu' | 'quack' | 'custom1' | 'custom2'
     effectGeneral: 'duduDu',  // 一般 NM
     effectJelly: 'duduDu',    // 水母
@@ -8240,6 +8250,7 @@ async function processAuthCallback() {
       perNm: (v.perNm && typeof v.perNm === 'object') ? v.perNm : {},
       baShow: (v.baShow && typeof v.baShow === 'object') ? v.baShow : {},
       resetEnabled: v.resetEnabled !== undefined ? !!v.resetEnabled : true,
+      resetZones: (function(rz){ rz = (rz && typeof rz === 'object') ? rz : {}; return { anemos: rz.anemos !== false, pagos: rz.pagos !== false, pyros: rz.pyros !== false, hydatos: rz.hydatos !== false }; })(v.resetZones),
       effectGeneral: typeof v.effectGeneral === 'string' ? v.effectGeneral : oldCustomToSlot(oldEffect),
       effectJelly: typeof v.effectJelly === 'string' ? v.effectJelly : 'duduDu',
       effectDesk: typeof v.effectDesk === 'string' ? v.effectDesk : 'duduDu',
@@ -8259,6 +8270,7 @@ async function processAuthCallback() {
       perNm: soundPrefs.perNm || {},
       baShow: soundPrefs.baShow || {},
       resetEnabled: !!soundPrefs.resetEnabled,
+      resetZones: soundPrefs.resetZones || { anemos: true, pagos: true, pyros: true, hydatos: true },
       effectGeneral: soundPrefs.effectGeneral || 'duduDu',
       effectJelly: soundPrefs.effectJelly || 'duduDu',
       effectDesk: soundPrefs.effectDesk || 'duduDu',
@@ -8444,10 +8456,15 @@ async function processAuthCallback() {
     if (per[nmId] === undefined) return defaultOn;
     return per[nmId] !== false;
   }
-  // 新島重置提示音開關（預設開）
-  function isResetSoundEnabled() {
+  // 新島重置提示音開關（預設開）。v2.8.5：可指定島嶼，四島可各自開關。
+  function isResetSoundEnabled(zone) {
     if (!soundPrefs.enabled) return false;
-    return soundPrefs.resetEnabled !== false;
+    if (soundPrefs.resetEnabled === false) return false; // 總開關關 → 全關
+    if (zone) {
+      const rz = soundPrefs.resetZones || {};
+      return rz[zone] !== false; // 該島預設開，設為 false 才關
+    }
+    return true;
   }
   // 兵武塔水母/服務台「顯示」開關（預設關閉）；kind = 'jelly' | 'desk'
   // 關閉時，進行中區域不顯示該項。供 BA 模組透過 window 呼叫。
@@ -8487,7 +8504,7 @@ async function processAuthCallback() {
       seen.add(k);
       if (!soundPlayedResetKeys.has(k)) {
         soundPlayedResetKeys.add(k);
-        if (isResetSoundEnabled()) playAlertSound('reset');
+        if (isResetSoundEnabled(zone)) playAlertSound('reset');
       }
     });
     if (soundPlayedResetKeys.size > 200) {
@@ -8660,6 +8677,17 @@ async function processAuthCallback() {
     setSel('baJellyEffect', soundPrefs.effectJelly);
     setSel('baDeskEffect', soundPrefs.effectDesk);
     { const el = document.getElementById('soundResetToggle'); if (el) el.checked = soundPrefs.resetEnabled !== false; }
+    // v2.8.5：四島新島提示音子開關（總開關關閉時停用並淡化）
+    {
+      const rz = soundPrefs.resetZones || {};
+      const masterOn = soundPrefs.resetEnabled !== false;
+      document.querySelectorAll('input[data-reset-zone]').forEach(cb => {
+        cb.checked = rz[cb.dataset.resetZone] !== false;
+        cb.disabled = !masterOn;
+        const rowEl = cb.closest('.sound-row');
+        if (rowEl) rowEl.style.opacity = masterOn ? '' : '0.45';
+      });
+    }
 
     // 自訂槽名稱顯示 + 移除鈕
     const slotName = (slot, nameId)=>{
@@ -8793,6 +8821,15 @@ async function processAuthCallback() {
     if (resetToggle) resetToggle.addEventListener('change', () => {
       soundPrefs.resetEnabled = resetToggle.checked;
       saveSoundPrefs();
+      renderSoundSettingsModal(); // 連動四島子開關的啟用/淡化
+    });
+    // v2.8.5：四島新島提示音子開關
+    document.querySelectorAll('input[data-reset-zone]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        if (!soundPrefs.resetZones) soundPrefs.resetZones = { anemos: true, pagos: true, pyros: true, hydatos: true };
+        soundPrefs.resetZones[cb.dataset.resetZone] = cb.checked;
+        saveSoundPrefs();
+      });
     });
     const resetTestBtn = document.getElementById('soundResetTestBtn');
     if (resetTestBtn) resetTestBtn.addEventListener('click', async () => {
@@ -11238,6 +11275,9 @@ async function checkAndRecordAction(actionType) {
       }
     }
 
+    // v2.8.5：包 try/finally，確保即使渲染中途拋例外，被暫時換掉的全域 state 也一定會還原，
+    // 不會永久卡在「舊島」版本（否則之後的回報判定會以舊島資料為基準，造成新舊島紀錄錯亂）。
+    try {
     zoneData.nms.forEach(nm => {
       const card = document.getElementById(`nm-${nm.id}`);
       if (!card) return;
@@ -11292,12 +11332,13 @@ async function checkAndRecordAction(actionType) {
         detailEl.innerHTML = '';
       }
     });
-
-    // Restore state if we swapped for viewing-old
-    if (savedState) {
-      state.spawns = savedState.spawns;
-      state.activeEvents = savedState.activeEvents;
-      state.instanceResets = savedState.instanceResets;
+    } finally {
+      // Restore state if we swapped for viewing-old（無論上面是否拋例外都要還原）
+      if (savedState) {
+        state.spawns = savedState.spawns;
+        state.activeEvents = savedState.activeEvents;
+        state.instanceResets = savedState.instanceResets;
+      }
     }
 
     // v2.7.5: 緊湊模式／自定義追蹤的倒數與染色就地即時更新（不重排、不重建按鈕）
@@ -11308,6 +11349,8 @@ async function checkAndRecordAction(actionType) {
   function updateCompactRows() {
     const rows = document.querySelectorAll('[data-ccrow]');
     if (!rows.length) return;
+    let needRebuild = false;
+    const OTHER_COOLDOWN_MS = 2 * 60 * 60 * 1000;
     rows.forEach(row => {
       const nmId = row.getAttribute('data-ccrow');
       const zid = row.getAttribute('data-cczone');
@@ -11333,7 +11376,22 @@ async function checkAndRecordAction(actionType) {
       if (row.getAttribute('class') !== cls) row.className = cls;
       const tcell = row.querySelector('.cc-time');
       if (tcell && tcell.textContent !== tv) tcell.textContent = tv;
+
+      // v2.8.5：「其它」NM 的動作鈕（取消/出現）本函式不就地換，由整表重建負責。
+      // 若某列還顯示「取消」但其實冷卻已過（該回到「出現」），觸發一次重建把按鈕與事件重綁正確。
+      if (nm.category === 'other') {
+        const actCell = row.querySelector('.cc-act');
+        if (actCell && actCell.querySelector('.cc-cancel')) {
+          const spawnTs = (typeof state !== 'undefined' && state.spawns) ? (state.spawns[nmId] || 0) : 0;
+          const resetTs = (typeof state !== 'undefined' && state.instanceResets) ? (state.instanceResets[zid] || 0) : 0;
+          const newIsTs = (typeof state !== 'undefined' && state.newIslandMark) ? (state.newIslandMark[zid] || 0) : 0;
+          const guardTs = Math.max(resetTs, newIsTs);
+          const stillActive = spawnTs && spawnTs > guardTs && (Date.now() - spawnTs) < OTHER_COOLDOWN_MS;
+          if (!stillActive) needRebuild = true;
+        }
+      }
     });
+    if (needRebuild && typeof window.reapplyDensity === 'function') window.reapplyDensity();
   }
 
   function updateClock() {
