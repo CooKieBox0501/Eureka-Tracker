@@ -3736,7 +3736,7 @@ const WX_ICON = {
   <header>
     <div class="title-block">
       <h1>Eureka NM Tracker</h1>
-      <div class="subtitle">優雷卡惡名菁英追蹤站 By.波波露@巴哈姆特 · <button class="version-btn" id="versionBtn" type="button">v2.8.4</button> · <span class="sync-indicator"><span class="sync-dot" id="syncDot"></span><span id="syncText">已同步</span></span></div>
+      <div class="subtitle">優雷卡惡名菁英追蹤站 By.波波露@巴哈姆特 · <button class="version-btn" id="versionBtn" type="button">v2.8.5</button> · <span class="sync-indicator"><span class="sync-dot" id="syncDot"></span><span id="syncText">已同步</span></span></div>
       <div class="auth-row">
         <div class="auth-box" id="authBox">
           <span class="auth-status-text" id="authStatusText">🔒 請登入</span>
@@ -3891,6 +3891,17 @@ const WX_ICON = {
     <h3>📜 更新日誌</h3>
 
   <div class="changelog-entry changelog-feature">
+	<div class="changelog-version">v2.8.5 <span class="changelog-date">— 2026/09/24</span></div>
+	<div class="changelog-tagline">🛠 Bug Fix & 體驗優化</div>
+	  <ul class="changelog-list">
+		  <li>✦ <strong>主催開團改用「tcrecruit 招募站」</strong>：兵武塔頁點「前往 tcrecruit 招募站 ↗」即可前往，站內原本的排班表已移除</li>
+		  <li>✦ 修正新島重置後，舊島紀錄可能錯亂、新舊島紀錄混在一起的問題</li>
+		  <li>✦ 修正緊湊模式下，一般 NM 冷卻結束後「取消」按鈕不會自動變回「出現」的問題</li>
+		  <li>✦ <strong>新島重置提示音</strong>：可依四座島各自開關（設定 → 提示音）</li>
+	  </ul>
+  </div>
+
+  <div class="changelog-entry">
 	<div class="changelog-version">v2.8.4 <span class="changelog-date">— 2026/07/16</span></div>
 	<div class="changelog-tagline">🛠 Bug Fix & 體驗優化</div>
 	  <ul class="changelog-list">
@@ -7411,7 +7422,7 @@ const SKILLS = {
   const AUTH_STORAGE_KEY = 'eureka_user_info';
 	
 　// Current build version — must match Firebase eureka/meta/currentVersion
-  const APP_VERSION = 'v2.8.4';
+  const APP_VERSION = 'v2.8.5';
   const metaRef = db.ref('eureka/meta');
 
   // Watch for version updates: if Firebase has a newer version, prompt reload
