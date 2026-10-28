@@ -488,6 +488,16 @@ const WX_ICON = {
   }
   .zone-tab.zone-tab-ba.locked:hover { opacity: 0.55; }
 
+  /* 水島水母狀態小卡（2-1） */
+  .hydatos-ba-strip { margin: 0 0 14px; padding: 10px 12px; border: 1px solid var(--border-light); border-left: 3px solid #a878ff; border-radius: 6px; background: linear-gradient(180deg, rgba(168,120,255,0.08), rgba(168,120,255,0.02)); }
+  .hydatos-ba-strip .hbs-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; justify-content: space-between; }
+  .hydatos-ba-strip .hbs-title { font-family: var(--font-cjk); font-weight: 700; color: #c9a3ff; font-size: 14px; }
+  .hydatos-ba-strip .hbs-sub { font-size: 11px; color: var(--ink-faded); margin-left: 6px; font-weight: 400; }
+  .hydatos-ba-strip .hbs-status { font-family: var(--font-cjk); font-size: 13px; color: var(--ink-bright); }
+  .hydatos-ba-strip .hbs-status b { font-family: var(--font-mono); color: var(--ink-bright); font-weight: 700; }
+  .hydatos-ba-strip .hbs-kill { margin-top: 4px; font-size: 12px; color: var(--ink-faded); font-family: var(--font-cjk); }
+  .hydatos-ba-strip .hbs-btns { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+
   /* ===== BA 容器 ===== */
   #zone-ba { padding: 0; }
   .ba-wrap { max-width: 1200px; margin: 0 auto; }
@@ -3736,7 +3746,7 @@ const WX_ICON = {
   <header>
     <div class="title-block">
       <h1>Eureka NM Tracker</h1>
-      <div class="subtitle">優雷卡惡名菁英追蹤站 By.波波露@巴哈姆特 · <button class="version-btn" id="versionBtn" type="button">v2.8.5</button> · <span class="sync-indicator"><span class="sync-dot" id="syncDot"></span><span id="syncText">已同步</span></span></div>
+      <div class="subtitle">優雷卡惡名菁英追蹤站 By.波波露@巴哈姆特 · <button class="version-btn" id="versionBtn" type="button">v2.8.6</button> · <span class="sync-indicator"><span class="sync-dot" id="syncDot"></span><span id="syncText">已同步</span></span></div>
       <div class="auth-row">
         <div class="auth-box" id="authBox">
           <span class="auth-status-text" id="authStatusText">🔒 請登入</span>
@@ -3891,6 +3901,15 @@ const WX_ICON = {
     <h3>📜 更新日誌</h3>
 
   <div class="changelog-entry changelog-feature">
+	<div class="changelog-version">v2.8.6 <span class="changelog-date">— 2026/10/28</span></div>
+	<div class="changelog-tagline">✨ 新功能 & 體驗優化</div>
+	  <ul class="changelog-list">
+		  <li>✦ <strong>水島新增「兵武塔水母」狀態小卡</strong>：在豐水之地分頁就能看到水母下次出現預估與快捷回報鈕，農水晶不用再切到兵武塔分頁</li>
+		  <li>✦ <strong>新增「修正水母死亡時間」</strong>：太晚按死亡回報也能補正實際擊殺時間，下次出現預估會跟著重算</li>
+	  </ul>
+  </div>
+
+  <div class="changelog-entry">
 	<div class="changelog-version">v2.8.5 <span class="changelog-date">— 2026/09/24</span></div>
 	<div class="changelog-tagline">🛠 Bug Fix & 體驗優化</div>
 	  <ul class="changelog-list">
@@ -4843,6 +4862,29 @@ const WX_ICON = {
   </div>
 </div>
 
+<!-- 水母補報死亡時間（1-1） -->
+<div class="modal-backdrop" id="baKillFixBackdrop">
+  <div class="modal" style="max-width: 420px;">
+    <h3>🔧 修正水母死亡時間</h3>
+    <p style="color: var(--ink-faded); font-family: var(--font-cjk); font-size: 13px; line-height: 1.6; margin-bottom: 16px;">
+      剛剛的死亡回報時間不準嗎？（例如打死 5 分鐘後才想起來按）在這裡修正實際被擊殺的時間，會重新計算下次出現預估。可輸入「幾分鐘前」或指定實際時間。
+    </p>
+    <div style="margin-bottom: 14px;">
+      <label style="display:block; margin-bottom:6px; color:var(--ink-bright); font-family:var(--font-cjk); font-size:14px;">幾分鐘前死亡</label>
+      <input type="number" id="baKillFixAgoInput" min="0" max="240" placeholder="例如 5" style="width:100%; background:var(--bg-deep); border:1px solid var(--border-light); color:var(--ink-bright); padding:8px 10px; font-family:var(--font-mono); font-size:14px; box-sizing:border-box;">
+    </div>
+    <div style="text-align:center; color:var(--ink-faded); font-size:12px; margin-bottom:10px;">— 或 —</div>
+    <div style="margin-bottom: 16px;">
+      <label style="display:block; margin-bottom:6px; color:var(--ink-bright); font-family:var(--font-cjk); font-size:14px;">指定死亡時間 (HHMM)</label>
+      <input type="text" id="baKillFixEtInput" inputmode="numeric" maxlength="4" placeholder="例如 1105＝11:05 死亡" style="width:100%; background:var(--bg-deep); border:1px solid var(--border-light); color:var(--ink-bright); padding:8px 10px; font-family:var(--font-mono); font-size:14px; box-sizing:border-box;">
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn" id="baKillFixCancel">取消</button>
+      <button class="modal-btn primary" id="baKillFixSubmit">確認修正</button>
+    </div>
+  </div>
+</div>
+
 <!-- 新島起算時間修正 -->
 <div class="modal-backdrop" id="baNewIslandBackdrop">
   <div class="modal" style="max-width: 420px;">
@@ -5632,6 +5674,27 @@ const SKILLS = {
     if (typeof logUserAction === 'function') logUserAction('ba_jelly_fix', {});
     renderAll();
   }
+  // 補報 / 修正死亡時間（1-1）：不動出現時間，只把 killedAt 修正到實際被擊殺的時刻，
+  // 用於「打死後隔幾分鐘才想起來按死亡回報」。可在進行中或已死亡狀態呼叫；會重算下次出現預估。
+  async function jellyFixKill(killedAtMs){
+    const j = baState.jellyfish;
+    if (!j || !j.spawnedAt) { baAlert('無法修正', '目前沒有水母出現紀錄。'); return; }
+    const now = Date.now();
+    let t = killedAtMs;
+    if (t > now) t = now;                              // 不能是未來
+    if (t < j.spawnedAt) { baAlert('時間有誤', '死亡時間不能早於出現時間。'); return; }
+    if (!(await guard('ba_jelly_fix_kill'))) return;
+    await baUpdate({
+      'jellyfish/killedAt': t,
+      'jellyfish/killedBy': (j.killedBy || myName()),
+      'jellyfish/isNatural': false,
+      'jellyfish/inActiveEvent': false,
+      'jellyfish/carriers': null,
+      'teleportReadyUntil': t + TELEPORT_MS,
+    });
+    if (typeof logUserAction === 'function') logUserAction('ba_jelly_fix_kill', {});
+    renderAll();
+  }
   // 水母開打時間（ET）：與一般 NM / 服務台相同，協調幾點開打
   // 開打時間用「剩餘時間 MMSS」制（同一般 NM）：輸入 0800 = 剩 8:00 時開打
   async function jellySetPull(mmss){
@@ -6003,7 +6066,7 @@ const SKILLS = {
       if (!j.inActiveEvent) statusHtml += `<div class="ba-card-status">目前無主催開團</div>`;
     } else if (j && j.killedAt) {
       const tag = j.isNatural ? '自然消失' : '擊殺';
-      statusHtml = `<div class="ba-card-status">上次${tag}：${relTime(now-j.killedAt)} · 由 ${esc(j.killedBy||j.spawnedBy||'?')}</div>`;
+      statusHtml = `<div class="ba-card-status">上次${tag}：${relTime(now-j.killedAt)} · 由 ${esc(j.killedBy||j.spawnedBy||'?')}　<a data-ba="jelly-fix-kill" style="color:#c9a3ff;cursor:pointer;">修正死亡時間</a></div>`;
     } else {
       statusHtml = `<div class="ba-card-status">尚無紀錄</div>`;
     }
@@ -6169,6 +6232,81 @@ const SKILLS = {
   function injectTopRows(){
     injectActiveTop();
     injectUpcomingTop();
+    injectHydatosJelly();
+  }
+
+  // ════════ 水島水母狀態小卡（2-1）════════
+  // 把精簡版水母狀態＋快捷鈕注入主站「豐水之地」分頁，農水晶的人不用切到 BA 分頁。
+  // 沿用既有 data-ba 動作與每秒 tick 倒數（data-ba-cd / data-ba-eta），不另起計時器。
+  let _hydatosJellySig = '';
+  function renderHydatosJellyInner(){
+    const j = baState.jellyfish;
+    const now = Date.now();
+    const alive = j && j.spawnedAt && !j.killedAt;
+    let statusHtml = '';
+    if (alive) {
+      if (j.pullTargetMs) {
+        const pr = j.pullTargetMs - now;
+        statusHtml = pr > 0
+          ? `<span class="hot">● 已出現</span> · 距開打 <b data-ba-cd="jelly-pull">${fmtMS(pr)}</b>`
+          : `<span class="hot">● 開打中</span> · 已開打 <b data-ba-cd="jelly-since-pull">${fmtMS(-pr)}</b>`;
+      } else {
+        statusHtml = `<span class="hot">● 已出現</span> · 剩 <b data-ba-cd="jelly">${fmtMS(BA_LIFETIME_MS-(now-j.spawnedAt))}</b> 自然消失`;
+      }
+    } else {
+      const fc = jellyForecast();
+      if (fc.blocked) statusHtml = `🔒 ${esc(fc.reason)}`;
+      else if (fc.ready) statusHtml = `<span style="color:#e8c07a;">⚡ 可能已出現，請確認</span>`;
+      else if (fc.etaMs) {
+        const at = new Date(fc.etaMs);
+        const atHM = typeof fmtHM==='function'?fmtHM(at):`${String(at.getHours()).padStart(2,'0')}:${String(at.getMinutes()).padStart(2,'0')}`;
+        statusHtml = `預估 <b>${atHM}</b> 出現 · 約 <b data-ba-eta="${fc.etaMs}">${fmtMS(fc.etaMs-now)}</b> 後`;
+      } else statusHtml = esc(fc.reason);
+    }
+    let killLine = '';
+    if (j && j.killedAt && !alive) {
+      const tag = j.isNatural ? '自然消失' : '擊殺';
+      const by = j.killedBy || j.spawnedBy;
+      killLine = `<div class="hbs-kill">上次${tag}：${relTime(now-j.killedAt)}${by?(' · 由 '+esc(by)):''}</div>`;
+    }
+    const killDisabled = alive ? '' : 'disabled';
+    const fixKillBtn = (j && j.spawnedAt) ? `<button class="ba-act-btn" data-ba="jelly-fix-kill">修正死亡時間</button>` : '';
+    return `
+      <div class="hbs-head">
+        <span class="hbs-title">🗼 兵武塔水母<span class="hbs-sub">未確認飛行物體</span></span>
+        <span class="hbs-status">${statusHtml}</span>
+      </div>
+      ${killLine}
+      <div class="hbs-btns">
+        <button class="ba-act-btn" data-ba="jelly-spawn">出現回報</button>
+        <button class="ba-act-btn danger" data-ba="jelly-kill" ${killDisabled}>死亡回報</button>
+        ${fixKillBtn}
+        <button class="ba-act-btn" data-ba="jelly-fix">補報出現</button>
+      </div>`;
+  }
+  function injectHydatosJelly(){
+    const sec = document.getElementById('zone-hydatos');
+    if (!sec) return;
+    let host = document.getElementById('hydatosBaStrip');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'hydatosBaStrip';
+      host.className = 'hydatos-ba-strip';
+      const tb = sec.querySelector('.zone-toolbar');
+      if (tb && tb.nextSibling) sec.insertBefore(host, tb.nextSibling);
+      else if (tb) sec.appendChild(host);
+      else sec.insertBefore(host, sec.firstChild);
+    }
+    const j = baState.jellyfish;
+    const now = Date.now();
+    const alive = j && j.spawnedAt && !j.killedAt;
+    let mode = 'none';
+    if (alive) mode = j.pullTargetMs ? ((j.pullTargetMs-now>0)?'pull':'sincepull') : 'alive';
+    else { const fc = jellyForecast(); mode = fc.blocked?'blk':fc.ready?'ready':fc.etaMs?'eta':'na'; }
+    const sig = JSON.stringify({ mode, killed:(j&&j.killedAt)||0, by:(j&&(j.killedBy||j.spawnedBy))||'' });
+    if (sig === _hydatosJellySig && host.firstChild) return; // 結構未變 → 倒數交給 tick 更新
+    _hydatosJellySig = sig;
+    host.innerHTML = renderHydatosJellyInner();
   }
   // 顯示開關（呼叫主程式全域；預設關）
   function baShowEnabled(kind){
@@ -6928,6 +7066,8 @@ const SKILLS = {
     });
     // 傳送 chip
     renderTeleportChip();
+    // 水島水母小卡：每秒檢查結構是否需重建（倒數文字已由上面的 data-ba-cd/eta 更新）
+    injectHydatosJelly();
     // 自然消失偵測（每秒檢查；只有登入者會真的寫入）
     if (typeof isLoggedIn==='function' && isLoggedIn()) autoNaturalCheck();
   }
@@ -6969,6 +7109,7 @@ const SKILLS = {
         case 'jelly-kill':
           baConfirm('死亡回報','確認「未確認飛行物體」已被擊殺？').then(ok=>{ if(ok) jellyKill(); }); break;
         case 'jelly-fix': openFixModal(); break;
+        case 'jelly-fix-kill': openKillFixModal(); break;
         case 'jelly-forecast': openJellyForecast(); break;
         case 'jelly-pull-cancel': jellyCancelPull(); break;
         case 'edit-newisland': openNewIslandModal(); break;
@@ -7119,6 +7260,16 @@ const SKILLS = {
     document.getElementById('baFixEtInput').value='';
     bd.classList.add('active');
   }
+  // 修正死亡時間視窗（1-1）
+  function openKillFixModal(){
+    if (typeof requireLogin==='function' && !requireLogin()) return;
+    const j = baState.jellyfish;
+    if (!j || !j.spawnedAt) { baAlert('無法修正', '目前沒有水母出現紀錄。'); return; }
+    const bd=document.getElementById('baKillFixBackdrop');
+    document.getElementById('baKillFixAgoInput').value='';
+    document.getElementById('baKillFixEtInput').value='';
+    bd.classList.add('active');
+  }
   function openNewIslandModal(){
     if (typeof requireLogin==='function' && !requireLogin()) return;
     const bd=document.getElementById('baNewIslandBackdrop');
@@ -7171,6 +7322,26 @@ const SKILLS = {
       }
       close('baFixBackdrop'); jellyFix(ts);
     };
+    // 修正死亡時間（1-1）
+    document.getElementById('baKillFixCancel').onclick=()=>close('baKillFixBackdrop');
+    document.getElementById('baKillFixSubmit').onclick=()=>{
+      const agoRaw = document.getElementById('baKillFixAgoInput').value.trim();
+      const tstRaw = document.getElementById('baKillFixEtInput').value.trim();
+      let ts;
+      if (tstRaw !== '') {
+        if(!/^\d{4}$/.test(tstRaw)){ baAlert('格式錯誤','指定時間請輸入 4 位數，例如 1105＝11:05 死亡。'); return; }
+        const hh=parseInt(tstRaw.slice(0,2),10), mm=parseInt(tstRaw.slice(2),10);
+        if(hh>23||mm>59){ baAlert('格式錯誤','時間超出範圍（00:00–23:59）。'); return; }
+        ts=tstHHMMToPastRealMs(tstRaw);
+      } else if (agoRaw !== '') {
+        const m=parseInt(agoRaw,10);
+        if(isNaN(m)||m<0){ baAlert('格式錯誤','請輸入有效分鐘數。'); return; }
+        ts=Date.now()-m*60000;
+      } else {
+        baAlert('請輸入時間','請填「幾分鐘前」或「指定死亡時間」其中一個。'); return;
+      }
+      close('baKillFixBackdrop'); jellyFixKill(ts);
+    };
     // 新島
     document.getElementById('baNiCancel').onclick=()=>close('baNewIslandBackdrop');
     document.getElementById('baNiSubmit').onclick=async ()=>{
@@ -7204,7 +7375,7 @@ const SKILLS = {
       });
     }
     // backdrop 點擊關閉
-    ['baFixBackdrop','baNewIslandBackdrop','baSchedBackdrop','baSchedDetailBackdrop'].forEach(id=>{
+    ['baFixBackdrop','baKillFixBackdrop','baNewIslandBackdrop','baSchedBackdrop','baSchedDetailBackdrop'].forEach(id=>{
       const b=document.getElementById(id); if(b) b.addEventListener('click',e=>{ if(e.target===b) b.classList.remove('active'); });
     });
   }
@@ -7422,7 +7593,7 @@ const SKILLS = {
   const AUTH_STORAGE_KEY = 'eureka_user_info';
 	
 　// Current build version — must match Firebase eureka/meta/currentVersion
-  const APP_VERSION = 'v2.8.5';
+  const APP_VERSION = 'v2.8.6';
   const metaRef = db.ref('eureka/meta');
 
   // Watch for version updates: if Firebase has a newer version, prompt reload
