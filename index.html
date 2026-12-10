@@ -678,6 +678,27 @@ const WX_ICON = {
   .ba-top3-bigicon { font-size: 30px; margin-bottom: 6px; }
   .ba-top3-navtitle { font-family: var(--font-cjk); font-size: 17px; font-weight: 700; color: #c9a3ff; margin-bottom: 3px; }
   .ba-top3-navsub { font-size: 12px; color: var(--ink-faded); }
+  /* tcrecruit 招募清單（唯讀，資料來自 tcrecruit 官方 API） */
+  .tcr-wrap { background: linear-gradient(180deg, rgba(40,30,60,0.5), rgba(20,16,30,0.45)); border: 1px solid var(--border-light); border-radius: 4px; padding: 14px 16px; margin-bottom: 18px; }
+  .tcr-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .tcr-title { font-family: var(--font-cjk); font-size: 16px; font-weight: 700; color: #c9a3ff; }
+  .tcr-sub { font-size: 12px; color: var(--ink-faded); }
+  .tcr-sub a { color: #c9a3ff; }
+  .tcr-list { display: flex; flex-direction: column; gap: 6px; }
+  .tcr-row { display: grid; grid-template-columns: 150px 1fr auto auto; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--border-light); border-left: 3px solid #a878ff; border-radius: 4px; background: rgba(16,13,24,0.45); color: inherit; text-decoration: none; transition: border-color .15s; }
+  .tcr-row:hover { border-color: #a878ff; }
+  .tcr-row.done { opacity: 0.5; border-left-color: #666; }
+  .tcr-time { font-family: var(--font-mono); font-size: 13px; color: var(--ink-bright); }
+  .tcr-host { font-size: 14px; font-weight: 700; color: var(--ink-bright); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tcr-vc { font-size: 12px; color: var(--ink-faded); margin-left: 6px; font-weight: 400; }
+  .tcr-app { font-size: 13px; color: var(--ink-faded); white-space: nowrap; }
+  .tcr-app b { color: var(--gold-bright); }
+  .tcr-st { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 10px; white-space: nowrap; border: 1px solid var(--border-light); color: var(--ink-faded); }
+  .tcr-st-recruiting { color: #8fd18f; border-color: #4caf50; background: rgba(76,175,80,0.15); }
+  .tcr-st-formed { color: var(--gold-bright); border-color: var(--gold-deep); background: rgba(212,168,75,0.15); }
+  .tcr-st-ongoing { color: #ec8b88; border-color: #d9534f; background: rgba(217,83,79,0.15); }
+  .tcr-empty { color: var(--ink-faded); text-align: center; padding: 18px 8px; font-size: 13px; }
+  @media (max-width: 640px) { .tcr-row { grid-template-columns: 1fr auto; } .tcr-time { grid-column: 1 / -1; } }
 
   /* ===== 文理技能查表 ===== */
   .lg-wrap { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: start; }
@@ -5716,6 +5737,15 @@ const SKILLS = {
     if (typeof logUserAction === 'function') logUserAction('ba_jelly_pull', { mmss: s });
     renderAll();
   }
+  // 取消回報（誤報）：把整筆水母出現紀錄清掉 → 回「尚無紀錄」，下次出現預估改回用新島/塔淨空推
+  async function jellyCancelSpawn(){
+    const j = baState.jellyfish;
+    if (!j || !j.spawnedAt || j.killedAt) return;
+    if (!(await guard('ba_jelly_cancel'))) return;
+    await baWrite('jellyfish', null);
+    if (typeof logUserAction === 'function') logUserAction('ba_jelly_cancel', {});
+    renderAll();
+  }
   async function jellyCancelPull(){
     if (!(await guard('ba_jelly_pull_cancel'))) return;
     await baUpdate({ 'jellyfish/pullEt':null, 'jellyfish/pullTargetMs':null, 'jellyfish/pullSetBy':null });
@@ -6028,16 +6058,82 @@ const SKILLS = {
           <div class="ba-top3-navtitle">文理技能查表</div>
           <div class="ba-top3-navsub">56 技能合成 · 職業篩選</div>
         </div>
-        <a class="ba-top3-box ba-top3-nav" href="https://tcrecruit.vercel.app/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit;">
+        <div class="ba-top3-box ba-top3-nav" data-ba="tcr-scroll">
           <div class="ba-top3-bigicon">📅</div>
-          <div class="ba-top3-navtitle">前往 tcrecruit 招募站 ↗</div>
-          <div class="ba-top3-navsub">大型副本開團招募（外部網站）</div>
-        </a>
+          <div class="ba-top3-navtitle">tcrecruit 開團招募</div>
+          <div class="ba-top3-navsub" id="baTcrSummary">${tcrSummaryHtml()}</div>
+        </div>
       </div>
       <div class="ba-cards">
         ${renderJellyCard()}
         ${renderDeskCard()}
+      </div>
+      <div class="tcr-wrap" id="baTcrWrap">
+        <div class="tcr-head">
+          <span class="tcr-title">📅 tcrecruit 開團招募（未來七天 · 台服）</span>
+          <span class="tcr-sub">時間以「${esc(tzLabel())}」顯示 · 資料來源 <a href="https://tcrecruit.vercel.app/" target="_blank" rel="noopener noreferrer">tcrecruit 招募站 ↗</a></span>
+        </div>
+        <div class="tcr-list" id="baTcrList">${tcrListHtml()}</div>
       </div>`;
+    tcrEnsure();
+  }
+
+  // ════════ tcrecruit 招募清單（唯讀，前端直接 GET 官方 API；不寫 Firebase）════════
+  // 範圍比照原「未來七天排班表」：顯示時區的今天 00:00 起 7 天內開打的台服團；進行中的團一律顯示。
+  const TCR_API = 'https://tcrecruit.vercel.app/api/ba';
+  const TCR_REFRESH_MS = 30000;
+  const TCR_STATUS = { recruiting:'招募中', formed:'已成團', ongoing:'進行中', ended:'已結束', cancelled:'已取消' };
+  let tcrState = { list:null, at:0, loading:false, err:false };
+  function tcrEnsure(){
+    if (tcrState.loading || (Date.now() - tcrState.at) < TCR_REFRESH_MS) return;
+    tcrState.loading = true;
+    const ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+    const to = ctl ? setTimeout(()=>ctl.abort(), 10000) : null;
+    fetch(TCR_API, { cache:'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(arr=>{ tcrState.list = Array.isArray(arr) ? arr : []; tcrState.err = false; })
+      .catch(e=>{ console.warn('[BA] tcrecruit', e); tcrState.err = true; })
+      .finally(()=>{
+        if (to) clearTimeout(to);
+        tcrState.loading = false; tcrState.at = Date.now();
+        const l = document.getElementById('baTcrList'); if (l) l.innerHTML = tcrListHtml();
+        const sm = document.getElementById('baTcrSummary'); if (sm) sm.innerHTML = tcrSummaryHtml();
+      });
+  }
+  function tcrItems(){
+    if (!tcrState.list) return null;
+    const today = new Date(Date.now() + tzShiftMs()); today.setHours(0,0,0,0);
+    const from = today.getTime(), until = from + 7*24*3600*1000;
+    return tcrState.list
+      .filter(x=> x && x.server === 'tw')
+      .map(x=> Object.assign({}, x, { _ts: Date.parse(x.start) }))
+      .filter(x=> !isNaN(x._ts))
+      .filter(x=>{ const t = x._ts + tzShiftMs(x._ts); return x.status === 'ongoing' || (t >= from && t < until); })
+      .sort((a,b)=> a._ts - b._ts);
+  }
+  function tcrSummaryHtml(){
+    const items = tcrItems();
+    if (!items) return tcrState.err ? '暫時無法取得資料' : '讀取中…';
+    const open = items.filter(x=> x.status === 'recruiting').length;
+    return `未來七天招募中 <b>${open}</b> 團 · 查看清單 ↓`;
+  }
+  function tcrListHtml(){
+    const items = tcrItems();
+    if (!items) return `<div class="tcr-empty">${tcrState.err ? '暫時無法取得 tcrecruit 資料，請稍後再試或直接前往招募站。' : '讀取中…'}</div>`;
+    if (!items.length) return `<div class="tcr-empty">未來七天目前沒有台服開團招募。</div>`;
+    return items.map(x=>{
+      const d = tzDate(x._ts);
+      const when = `${d.getMonth()+1}/${d.getDate()}（${DOW[d.getDay()]}） ${tzHM(x._ts)}`;
+      const done = (x.status === 'ended' || x.status === 'cancelled');
+      const st = TCR_STATUS[x.status] || esc(x.status || '');
+      const url = /^https:\/\/tcrecruit\.vercel\.app\//.test(x.url || '') ? x.url : 'https://tcrecruit.vercel.app/';
+      return `<a class="tcr-row ${done?'done':''}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">
+        <span class="tcr-time">${when}</span>
+        <span class="tcr-host">${esc(x.host || '?')}${x.vc ? `<span class="tcr-vc">🎙 ${esc(x.vc)}</span>` : ''}</span>
+        <span class="tcr-app">報名 <b>${Number(x.applicants) || 0}</b> 人</span>
+        <span class="tcr-st tcr-st-${esc(x.status || '')}">${st}</span>
+      </a>`;
+    }).join('');
   }
 
   function renderJellyCard(){
@@ -6107,6 +6203,7 @@ const SKILLS = {
             <button class="ba-act-btn danger" data-ba="jelly-kill" ${disabledKill}>死亡回報</button>
             <button class="ba-act-btn" data-ba="jelly-fix">補報</button>
             <button class="ba-act-btn" data-ba="jelly-forecast">🔮 出現預測</button>
+            ${alive ? '<button class="ba-act-btn" data-ba="jelly-cancel-spawn">取消回報</button>' : ''}
           </div>
         </div>
       </div>`;
@@ -6282,6 +6379,7 @@ const SKILLS = {
         <button class="ba-act-btn danger" data-ba="jelly-kill" ${killDisabled}>死亡回報</button>
         ${fixKillBtn}
         <button class="ba-act-btn" data-ba="jelly-fix">補報出現</button>
+        ${alive ? '<button class="ba-act-btn" data-ba="jelly-cancel-spawn">取消回報</button>' : ''}
       </div>`;
   }
   function injectHydatosJelly(){
@@ -7014,6 +7112,8 @@ const SKILLS = {
     const now = Date.now();
     // 服務台 踩塔倒數結束 → 戰鬥中
     deskAutoActivate();
+    // tcrecruit 清單：BA 概覽顯示中才定期更新
+    { const zb=document.getElementById('zone-ba'); if (zb && zb.classList.contains('active') && baSubView==='overview' && document.getElementById('baTcrList')) tcrEnsure(); }
     // 概覽卡片倒數
     document.querySelectorAll('[data-ba-cd]').forEach(el=>{
       const type = el.dataset.baCd;
@@ -7112,6 +7212,9 @@ const SKILLS = {
         case 'jelly-fix-kill': openKillFixModal(); break;
         case 'jelly-forecast': openJellyForecast(); break;
         case 'jelly-pull-cancel': jellyCancelPull(); break;
+        case 'tcr-scroll': { const w=document.getElementById('baTcrWrap'); if(w) w.scrollIntoView({behavior:'smooth', block:'start'}); break; }
+        case 'jelly-cancel-spawn':
+          baConfirm('取消回報','確認要取消這次「未確認飛行物體」出現回報（誤報）？出現紀錄會清除。').then(ok=>{ if(ok) jellyCancelSpawn(); }); break;
         case 'edit-newisland': openNewIslandModal(); break;
         case 'open-tz': {
           try {
@@ -7384,8 +7487,8 @@ const SKILLS = {
   function applyLock(){
     const tab=document.getElementById('zoneTabBa');
     if(!tab) return;
-    if(isAdmin()) tab.classList.remove('locked');
-    else tab.classList.add('locked');
+    // v2.7.1 起兵武塔已對所有人開放；登入狀態改變時不可再對非站長上鎖（會被捕獲階段攔截點擊而鎖死）
+    tab.classList.remove('locked');
   }
 
   // ════════ 分頁整合：讓既有 switchZone 能切到 BA ════════
