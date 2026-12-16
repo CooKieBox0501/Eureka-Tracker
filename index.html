@@ -684,13 +684,35 @@ const WX_ICON = {
   .tcr-title { font-family: var(--font-cjk); font-size: 16px; font-weight: 700; color: #c9a3ff; }
   .tcr-sub { font-size: 12px; color: var(--ink-faded); }
   .tcr-sub a { color: #c9a3ff; }
-  .tcr-msg { color: var(--ink-faded); text-align: center; padding: 10px 8px; font-size: 13px; }
-  .tcr-cal a.sch-event { display: block; color: #fff; text-decoration: none; }
-  .tcr-cal .se-sub { font-size: 11px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
-  .tcr-cal .sch-event.done { opacity: 0.55; }
-  .tcr-cal .sch-ev-status { background: rgba(0,0,0,0.35); color: #fff; }
-  .tcr-cal .sch-event { padding: 2px 5px; line-height: 1.2; }
-  .tcr-cal .sch-event .se-name { font-size: 13px; }
+  .tcr-msg { color: var(--ink-faded); text-align: center; padding: 10px 8px; font-size: 13px; font-family: var(--font-cjk); }
+  .tcr-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+  .tcr-day { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .tcr-dayhead { text-align: center; padding: 6px 0 8px; border-bottom: 1px solid var(--border-light); font-family: var(--font-cjk); font-size: 13px; color: var(--ink-bright); }
+  .tcr-dayhead .tcr-dow { display: block; font-size: 12px; color: var(--gold-bright); }
+  .tcr-dayhead.today { color: #c9a3ff; border-bottom-color: #a878ff; }
+  .tcr-dayhead.today .tcr-dow { color: #c9a3ff; }
+  .tcr-none { text-align: center; padding: 10px 0; font-size: 12px; color: var(--ink-faded); font-family: var(--font-cjk); }
+  .tcr-card { display: block; width: 100%; box-sizing: border-box; text-align: left; cursor: pointer; padding: 9px 10px; border: 1px solid var(--border-light); border-radius: 4px; background: rgba(20,16,30,0.6); color: var(--ink-bright); font-family: var(--font-cjk); transition: border-color .15s, background .15s; }
+  .tcr-card:hover { border-color: #a878ff; }
+  .tcr-card.done { opacity: 0.5; }
+  .tcr-c-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .tcr-c-time { font-size: 14px; font-weight: 700; color: var(--ink-bright); font-variant-numeric: tabular-nums; }
+  .tcr-c-st { font-size: 11px; color: var(--ink-faded); white-space: nowrap; }
+  .tcr-c-title { font-size: 13px; line-height: 1.5; margin: 5px 0 6px; color: var(--ink-bright); overflow-wrap: anywhere; }
+  .tcr-c-host { font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+  .tcr-c-host .tcr-c-n { color: var(--ink-faded); white-space: nowrap; }
+  .tcr-m-title { font-family: var(--font-cjk); font-size: 17px; line-height: 1.5; color: var(--ink-bright); margin: 4px 0 14px; overflow-wrap: anywhere; }
+  .tcr-m-when { font-family: var(--font-cjk); font-size: 13px; color: var(--ink-faded); }
+  .tcr-m-rows { border-top: 1px solid var(--border); }
+  .tcr-m-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-family: var(--font-cjk); font-size: 14px; }
+  .tcr-m-row span:first-child { color: var(--ink-faded); }
+  .tcr-m-row span:last-child { color: var(--ink-bright); text-align: right; overflow-wrap: anywhere; }
+  @media (max-width: 760px) {
+    .tcr-week { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .tcr-dayhead { text-align: left; }
+    .tcr-dayhead .tcr-dow { display: inline; margin-left: 6px; }
+    .tcr-none { text-align: left; padding: 2px 0; }
+  }
 
   /* ===== 文理技能查表 ===== */
   .lg-wrap { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: start; }
@@ -6110,57 +6132,77 @@ const SKILLS = {
     const open = items.filter(x=> x.status === 'recruiting').length;
     return `未來七天招募中 <b>${open}</b> 團 · 查看排班表 ↓`;
   }
-  // 版面沿用原「未來七天主催開團排班表」：最左為今天、最右為第 7 天，每欄 24 小時。
-  // API 沒有結束時間，每團以開打時間起 2 小時的色塊顯示；點色塊開啟該團的招募頁面。
-  const TCR_BLOCK_MS = 2*3600*1000;
-  const TCR_COLOR = { recruiting:'#7a5cc8', formed:'#b8893a', ongoing:'#c0504d', ended:'#555555', cancelled:'#555555' };
+  // 版面比照原「未來七天主催開團排班表」：最左為今天、最右為第 7 天；每天一欄，開團依時間由上到下排成小卡。
+  // 小卡顏色依開團者區分（同一位開團者固定同色）；點小卡先開詳細資訊視窗，視窗內再提供前往 tcrecruit 的按鈕。
+  const TCR_HOST_COLORS = ['#c9a3ff','#8ec5e8','#8fd18f','#f0c869','#ec9a98','#7fd6c8','#e8a87c','#b8c4ff','#f2a7d0','#c8d67a'];
+  function tcrHostColor(host){
+    let h = 0; const str = String(host || '');
+    for (let i=0;i<str.length;i++) h = (h*31 + str.charCodeAt(i)) >>> 0;
+    return TCR_HOST_COLORS[h % TCR_HOST_COLORS.length];
+  }
+  function tcrUrl(x){ return /^https:\/\/tcrecruit\.vercel\.app\//.test(x.url || '') ? x.url : 'https://tcrecruit.vercel.app/'; }
+  function tcrTitle(x){ return (x.title && String(x.title).trim()) || `${x.host || '?'} 的團`; }
   function tcrCalendarHtml(){
     const items = tcrItems();
     let msg = '';
     if (!items) msg = tcrState.err ? '暫時無法取得 tcrecruit 資料，請稍後再試或直接前往招募站。' : '讀取中…';
-    else if (!items.length) msg = '未來七天目前沒有繁中服開團招募。';
     const TZ_SHIFT = tzShiftMs();
     const today = new Date(Date.now() + TZ_SHIFT); today.setHours(0,0,0,0);
-    const days = [];
-    for (let i=0;i<7;i++){ const d=new Date(today); d.setDate(d.getDate()+i); days.push(d); }
-    let heads = '<div class="sch-corner"></div>';
-    days.forEach((d,i)=>{
-      heads += `<div class="sch-dayhead ${i===0?'today':''}">
-        <div>${d.getMonth()+1}/${d.getDate()}</div>
-        <div class="sd-dow">週${DOW[d.getDay()]}</div></div>`;
-    });
-    let timecol = '<div class="sch-timecol">';
-    for (let h=0;h<24;h++) timecol += `<div class="sch-hourlabel">${String(h).padStart(2,'0')}:00</div>`;
-    timecol += '</div>';
     let cols = '';
-    days.forEach(d=>{
-      const dayStart = d.getTime(); const dayEnd = dayStart + 24*3600*1000;
-      let evHtml = '';
-      (items||[]).forEach(x=>{
-        const st0 = x._ts + TZ_SHIFT;
-        const segStart = Math.max(st0, dayStart);
-        const segEnd = Math.min(st0 + TCR_BLOCK_MS, dayEnd);
-        if (segEnd <= segStart) return;
-        const topPct = (segStart - dayStart) / (24*3600*1000) * 100;
-        const hPct = (segEnd - segStart) / (24*3600*1000) * 100;
-        const color = TCR_COLOR[x.status] || '#7a5cc8';
+    for (let i=0;i<7;i++){
+      const d = new Date(today); d.setDate(d.getDate()+i);
+      const dayStart = d.getTime(), dayEnd = dayStart + 24*3600*1000;
+      const list = (items||[]).filter(x=>{ const t = x._ts + TZ_SHIFT; return t >= dayStart && t < dayEnd; });
+      // 進行中但開打日早於今天的團，放在今天這欄
+      if (i === 0) (items||[]).forEach(x=>{ if (x.status==='ongoing' && x._ts + TZ_SHIFT < dayStart) list.unshift(x); });
+      const cards = list.map(x=>{
+        const c = tcrHostColor(x.host);
         const done = (x.status === 'ended' || x.status === 'cancelled');
         const st = TCR_STATUS[x.status] || esc(x.status || '');
-        const url = /^https:\/\/tcrecruit\.vercel\.app\//.test(x.url || '') ? x.url : 'https://tcrecruit.vercel.app/';
-        const n = Number(x.applicants) || 0;
-        const tip = `${tzHM(x._ts)} ${x.host || '?'} · ${st} · 報名 ${n} 人${x.vc ? ' · 🎙 '+x.vc : ''}`;
-        evHtml += `<a class="sch-event ${done?'done':''}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(tip)}"
-          style="top:${topPct}%; height:${Math.max(hPct,5)}%; background:${color}; border-left-color:#ffffff88;">
-          <div class="se-row1"><span class="se-time">${tzHM(x._ts)}</span><span class="sch-ev-status">${st}</span></div>
-          <div class="se-name">${esc(x.host || '?')}</div>
-          <div class="se-sub">報名 ${n} 人${x.vc ? ' · 🎙 '+esc(x.vc) : ''}</div>
-        </a>`;
-      });
-      let lines = '';
-      for (let h=0;h<24;h++) lines += '<div class="sch-hourline"></div>';
-      cols += `<div class="sch-daycol">${lines}${evHtml}</div>`;
+        return `<button type="button" class="tcr-card ${done?'done':''}" data-ba="tcr-open" data-tcr-id="${esc(x.id)}" style="border-color:${c}66; background:${c}14;">
+          <div class="tcr-c-top"><span class="tcr-c-time">${tzHM(x._ts)}</span><span class="tcr-c-st">${st}</span></div>
+          <div class="tcr-c-title">${esc(tcrTitle(x))}</div>
+          <div class="tcr-c-host"><span style="color:${c};">${esc(x.host || '?')}</span><span class="tcr-c-n"> · ${Number(x.applicants) || 0} 人</span></div>
+        </button>`;
+      }).join('');
+      cols += `<div class="tcr-day">
+        <div class="tcr-dayhead ${i===0?'today':''}">${d.getMonth()+1}/${d.getDate()}<span class="tcr-dow">週${DOW[d.getDay()]}</span></div>
+        ${cards || (items ? '<div class="tcr-none">無開團</div>' : '')}
+      </div>`;
+    }
+    return `${msg ? `<div class="tcr-msg">${msg}</div>` : ''}<div class="tcr-week">${cols}</div>`;
+  }
+  function ensureTcrModal(){
+    if (document.getElementById('baTcrBackdrop')) return;
+    const div = document.createElement('div');
+    div.className = 'modal-backdrop'; div.id = 'baTcrBackdrop';
+    div.innerHTML = `<div class="modal" style="max-width:440px;"><div id="baTcrModalBody"></div></div>`;
+    document.body.appendChild(div);
+    div.addEventListener('click', (e)=>{
+      if (e.target === div || e.target.closest('[data-close-tcr]')) div.classList.remove('active');
     });
-    return `${msg ? `<div class="tcr-msg">${msg}</div>` : ''}<div class="sch-calendar tcr-cal">${heads}${timecol}${cols}</div>`;
+  }
+  function openTcrModal(id){
+    const x = (tcrItems() || []).find(it=> it.id === id);
+    if (!x) return;
+    ensureTcrModal();
+    const d = tzDate(x._ts);
+    const st = TCR_STATUS[x.status] || esc(x.status || '');
+    const c = tcrHostColor(x.host);
+    document.getElementById('baTcrModalBody').innerHTML = `
+      <div class="tcr-m-when">${d.getMonth()+1}/${d.getDate()}（${DOW[d.getDay()]}） ${tzHM(x._ts)} · ${st}</div>
+      <div class="tcr-m-title">${esc(tcrTitle(x))}</div>
+      <div class="tcr-m-rows">
+        <div class="tcr-m-row"><span>開團者</span><span style="color:${c};">${esc(x.host || '?')}</span></div>
+        <div class="tcr-m-row"><span>伺服器</span><span>${esc(x.world || '未填寫')}</span></div>
+        <div class="tcr-m-row"><span>報名人數</span><span>${Number(x.applicants) || 0} 人</span></div>
+        <div class="tcr-m-row"><span>語音頻道</span><span>${esc(x.vc || '未填寫')}</span></div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn" data-close-tcr>關閉</button>
+        <a class="modal-btn primary" href="${esc(tcrUrl(x))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">前往 tcrecruit 報名 ↗</a>
+      </div>`;
+    document.getElementById('baTcrBackdrop').classList.add('active');
   }
 
   function renderJellyCard(){
@@ -7239,6 +7281,7 @@ const SKILLS = {
         case 'jelly-fix-kill': openKillFixModal(); break;
         case 'jelly-forecast': openJellyForecast(); break;
         case 'jelly-pull-cancel': jellyCancelPull(); break;
+        case 'tcr-open': openTcrModal(t.dataset.tcrId); break;
         case 'tcr-scroll': { const w=document.getElementById('baTcrWrap'); if(w) w.scrollIntoView({behavior:'smooth', block:'start'}); break; }
         case 'jelly-cancel-spawn':
           baConfirm('取消回報','確認要取消這次「未確認飛行物體」出現回報（誤報）？出現紀錄會清除。').then(ok=>{ if(ok) jellyCancelSpawn(); }); break;
