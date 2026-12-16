@@ -5734,7 +5734,8 @@ const SKILLS = {
     const j = baState.jellyfish;
     if (!j || !j.spawnedAt || j.killedAt) return;
     if (!(await guard('ba_jelly_cancel'))) return;
-    await baWrite('jellyfish', null);
+    // 只留取消者（無 spawnedAt → 網站視為尚無紀錄），供 Discord bot 顯示「取消回報」是誰
+    await baWrite('jellyfish', { cancelledBy: myName(), cancelledAt: Date.now() });
     if (typeof logUserAction === 'function') logUserAction('ba_jelly_cancel', {});
     renderAll();
   }
