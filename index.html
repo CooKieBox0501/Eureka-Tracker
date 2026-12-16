@@ -3775,7 +3775,7 @@ const WX_ICON = {
   <header>
     <div class="title-block">
       <h1>Eureka NM Tracker</h1>
-      <div class="subtitle">優雷卡惡名菁英追蹤站 By.波波露@巴哈姆特 · <button class="version-btn" id="versionBtn" type="button">v2.8.6</button> · <span class="sync-indicator"><span class="sync-dot" id="syncDot"></span><span id="syncText">已同步</span></span></div>
+      <div class="subtitle">優雷卡惡名菁英追蹤站 By.波波露@巴哈姆特 · <button class="version-btn" id="versionBtn" type="button">v2.8.7</button> · <span class="sync-indicator"><span class="sync-dot" id="syncDot"></span><span id="syncText">已同步</span></span></div>
       <div class="auth-row">
         <div class="auth-box" id="authBox">
           <span class="auth-status-text" id="authStatusText">🔒 請登入</span>
@@ -3930,6 +3930,17 @@ const WX_ICON = {
     <h3>📜 更新日誌</h3>
 
   <div class="changelog-entry changelog-feature">
+	<div class="changelog-version">v2.8.7 <span class="changelog-date">— 2026/12/16</span></div>
+	<div class="changelog-tagline">✨ 新功能 & Bug Fix</div>
+	  <ul class="changelog-list">
+		  <li>✦ 兵武塔分頁新增 <strong>tcrecruit 開團招募週曆</strong>，依日期列出未來七天繁中服的開團，點選後會開啟該團的招募頁面</li>
+		  <li>✦ 水母新增 <strong>取消回報</strong> 按鈕，誤按出現回報時可以清除這次的出現紀錄，下次出現預估會改回依新島與塔內淨空時間計算</li>
+		  <li>✦ 修正兵武塔分頁在登入或登出後偶爾被鎖住、無法點開的問題</li>
+		  <li>✦ Discord 通知新增<strong>兵武塔水母出現、死亡回報與服務台預告、死亡回報</strong>，有人回報出現時同樣會 @ NM 身分組</li>
+	  </ul>
+  </div>
+
+  <div class="changelog-entry">
 	<div class="changelog-version">v2.8.6 <span class="changelog-date">— 2026/10/28</span></div>
 	<div class="changelog-tagline">✨ 新功能 & 體驗優化</div>
 	  <ul class="changelog-list">
@@ -7727,7 +7738,7 @@ const SKILLS = {
   const AUTH_STORAGE_KEY = 'eureka_user_info';
 	
 　// Current build version — must match Firebase eureka/meta/currentVersion
-  const APP_VERSION = 'v2.8.6';
+  const APP_VERSION = 'v2.8.7';
   const metaRef = db.ref('eureka/meta');
 
   // Watch for version updates: if Firebase has a newer version, prompt reload
@@ -14916,9 +14927,17 @@ async function checkAndRecordAction(actionType) {
   // ※ 慣例：每次改版都要把上一版的步驟整組換掉，只留本次新功能。
   // 本次（新島重置提示音）：
   function buildUpdateSteps(){
-    // v2.8.4：本次無新功能，關閉更新導覽（更新日誌會自動彈出，已相當於更新導覽）。
-    // 下一版若有新互動功能要導覽，於此加回步驟即可。
-    return [];
+    // v2.8.7：圈出兵武塔頁的 tcrecruit 開團招募週曆
+    const S = [];
+    S.push({ sel:null, title:'本次更新導覽 ✨',
+      body:'這次在兵武塔分頁新增了開團招募週曆，帶你看一下位置。' });
+    const openBa = ()=>{ try{
+      const tab=document.getElementById('zoneTabBa');
+      if(tab && !tab.classList.contains('active')) tab.click();
+    }catch(e){} };
+    S.push({ sel:'#baTcrWrap', title:'tcrecruit 開團招募週曆', before:openBa,
+      body:'兵武塔分頁下方會列出未來七天繁中服在 tcrecruit 招募站上的開團，點選任一張卡片會開啟該團的招募頁面。' });
+    return S;
   }
 
   function firstEl(sel){ if(!sel) return null; for(const s of sel.split(',')){ const el=document.querySelector(s.trim()); if(el) return el; } return null; }
