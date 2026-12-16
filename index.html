@@ -6070,7 +6070,7 @@ const SKILLS = {
       </div>
       <div class="tcr-wrap" id="baTcrWrap">
         <div class="tcr-head">
-          <span class="tcr-title">📅 tcrecruit 開團招募（未來七天 · 台服）</span>
+          <span class="tcr-title">📅 tcrecruit 開團招募（未來七天 · 繁中服）</span>
           <span class="tcr-sub">時間以「${esc(tzLabel())}」顯示 · 資料來源 <a href="https://tcrecruit.vercel.app/" target="_blank" rel="noopener noreferrer">tcrecruit 招募站 ↗</a></span>
         </div>
         <div class="tcr-list" id="baTcrList">${tcrListHtml()}</div>
@@ -6079,7 +6079,7 @@ const SKILLS = {
   }
 
   // ════════ tcrecruit 招募清單（唯讀，前端直接 GET 官方 API；不寫 Firebase）════════
-  // 範圍比照原「未來七天排班表」：顯示時區的今天 00:00 起 7 天內開打的台服團；進行中的團一律顯示。
+  // 範圍比照原「未來七天排班表」：顯示時區的今天 00:00 起 7 天內開打的繁中服團；進行中的團一律顯示。
   const TCR_API = 'https://tcrecruit.vercel.app/api/ba';
   const TCR_REFRESH_MS = 30000;
   const TCR_STATUS = { recruiting:'招募中', formed:'已成團', ongoing:'進行中', ended:'已結束', cancelled:'已取消' };
@@ -6120,7 +6120,7 @@ const SKILLS = {
   function tcrListHtml(){
     const items = tcrItems();
     if (!items) return `<div class="tcr-empty">${tcrState.err ? '暫時無法取得 tcrecruit 資料，請稍後再試或直接前往招募站。' : '讀取中…'}</div>`;
-    if (!items.length) return `<div class="tcr-empty">未來七天目前沒有台服開團招募。</div>`;
+    if (!items.length) return `<div class="tcr-empty">未來七天目前沒有繁中服開團招募。</div>`;
     return items.map(x=>{
       const d = tzDate(x._ts);
       const when = `${d.getMonth()+1}/${d.getDate()}（${DOW[d.getDay()]}） ${tzHM(x._ts)}`;
