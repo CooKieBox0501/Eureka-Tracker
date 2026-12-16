@@ -692,7 +692,7 @@ const WX_ICON = {
   .tcr-dayhead.today { color: #c9a3ff; border-bottom-color: #a878ff; }
   .tcr-dayhead.today .tcr-dow { color: #c9a3ff; }
   .tcr-none { text-align: center; padding: 10px 0; font-size: 12px; color: var(--ink-faded); font-family: var(--font-cjk); }
-  .tcr-card { display: block; width: 100%; box-sizing: border-box; text-align: left; cursor: pointer; padding: 9px 10px; border: 1px solid var(--border-light); border-radius: 4px; background: rgba(20,16,30,0.6); color: var(--ink-bright); font-family: var(--font-cjk); transition: border-color .15s, background .15s; }
+  .tcr-card { display: block; width: 100%; box-sizing: border-box; text-align: left; cursor: pointer; padding: 9px 10px; border: 1px solid var(--border-light); border-radius: 4px; background: rgba(20,16,30,0.6); color: var(--ink-bright); font-family: var(--font-cjk); text-decoration: none; transition: border-color .15s, background .15s; }
   .tcr-card:hover { border-color: #a878ff; }
   .tcr-card.done { opacity: 0.5; }
   .tcr-c-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
@@ -701,12 +701,6 @@ const WX_ICON = {
   .tcr-c-title { font-size: 13px; line-height: 1.5; margin: 5px 0 6px; color: var(--ink-bright); overflow-wrap: anywhere; }
   .tcr-c-host { font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
   .tcr-c-host .tcr-c-n { color: var(--ink-faded); white-space: nowrap; }
-  .tcr-m-title { font-family: var(--font-cjk); font-size: 17px; line-height: 1.5; color: var(--ink-bright); margin: 4px 0 14px; overflow-wrap: anywhere; }
-  .tcr-m-when { font-family: var(--font-cjk); font-size: 13px; color: var(--ink-faded); }
-  .tcr-m-rows { border-top: 1px solid var(--border); }
-  .tcr-m-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-family: var(--font-cjk); font-size: 14px; }
-  .tcr-m-row span:first-child { color: var(--ink-faded); }
-  .tcr-m-row span:last-child { color: var(--ink-bright); text-align: right; overflow-wrap: anywhere; }
   @media (max-width: 760px) {
     .tcr-week { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .tcr-dayhead { text-align: left; }
@@ -6133,7 +6127,7 @@ const SKILLS = {
     return `未來七天招募中 <b>${open}</b> 團 · 查看排班表 ↓`;
   }
   // 版面比照原「未來七天主催開團排班表」：最左為今天、最右為第 7 天；每天一欄，開團依時間由上到下排成小卡。
-  // 小卡顏色依開團者區分（同一位開團者固定同色）；點小卡先開詳細資訊視窗，視窗內再提供前往 tcrecruit 的按鈕。
+  // 小卡顏色依開團者區分（同一位開團者固定同色）；點小卡直接開啟該團的 tcrecruit 招募頁面。
   const TCR_HOST_COLORS = ['#c9a3ff','#8ec5e8','#8fd18f','#f0c869','#ec9a98','#7fd6c8','#e8a87c','#b8c4ff','#f2a7d0','#c8d67a'];
   function tcrHostColor(host){
     let h = 0; const str = String(host || '');
@@ -6159,11 +6153,11 @@ const SKILLS = {
         const c = tcrHostColor(x.host);
         const done = (x.status === 'ended' || x.status === 'cancelled');
         const st = TCR_STATUS[x.status] || esc(x.status || '');
-        return `<button type="button" class="tcr-card ${done?'done':''}" data-ba="tcr-open" data-tcr-id="${esc(x.id)}" style="border-color:${c}66; background:${c}14;">
+        return `<a class="tcr-card ${done?'done':''}" href="${esc(tcrUrl(x))}" target="_blank" rel="noopener noreferrer" style="border-color:${c}66; background:${c}14;">
           <div class="tcr-c-top"><span class="tcr-c-time">${tzHM(x._ts)}</span><span class="tcr-c-st">${st}</span></div>
           <div class="tcr-c-title">${esc(tcrTitle(x))}</div>
           <div class="tcr-c-host"><span style="color:${c};">${esc(x.host || '?')}</span><span class="tcr-c-n"> · ${Number(x.applicants) || 0} 人</span></div>
-        </button>`;
+        </a>`;
       }).join('');
       cols += `<div class="tcr-day">
         <div class="tcr-dayhead ${i===0?'today':''}">${d.getMonth()+1}/${d.getDate()}<span class="tcr-dow">週${DOW[d.getDay()]}</span></div>
@@ -6171,38 +6165,6 @@ const SKILLS = {
       </div>`;
     }
     return `${msg ? `<div class="tcr-msg">${msg}</div>` : ''}<div class="tcr-week">${cols}</div>`;
-  }
-  function ensureTcrModal(){
-    if (document.getElementById('baTcrBackdrop')) return;
-    const div = document.createElement('div');
-    div.className = 'modal-backdrop'; div.id = 'baTcrBackdrop';
-    div.innerHTML = `<div class="modal" style="max-width:440px;"><div id="baTcrModalBody"></div></div>`;
-    document.body.appendChild(div);
-    div.addEventListener('click', (e)=>{
-      if (e.target === div || e.target.closest('[data-close-tcr]')) div.classList.remove('active');
-    });
-  }
-  function openTcrModal(id){
-    const x = (tcrItems() || []).find(it=> it.id === id);
-    if (!x) return;
-    ensureTcrModal();
-    const d = tzDate(x._ts);
-    const st = TCR_STATUS[x.status] || esc(x.status || '');
-    const c = tcrHostColor(x.host);
-    document.getElementById('baTcrModalBody').innerHTML = `
-      <div class="tcr-m-when">${d.getMonth()+1}/${d.getDate()}（${DOW[d.getDay()]}） ${tzHM(x._ts)} · ${st}</div>
-      <div class="tcr-m-title">${esc(tcrTitle(x))}</div>
-      <div class="tcr-m-rows">
-        <div class="tcr-m-row"><span>開團者</span><span style="color:${c};">${esc(x.host || '?')}</span></div>
-        <div class="tcr-m-row"><span>伺服器</span><span>${esc(x.world || '未填寫')}</span></div>
-        <div class="tcr-m-row"><span>報名人數</span><span>${Number(x.applicants) || 0} 人</span></div>
-        <div class="tcr-m-row"><span>語音頻道</span><span>${esc(x.vc || '未填寫')}</span></div>
-      </div>
-      <div class="modal-actions">
-        <button class="modal-btn" data-close-tcr>關閉</button>
-        <a class="modal-btn primary" href="${esc(tcrUrl(x))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">前往 tcrecruit 報名 ↗</a>
-      </div>`;
-    document.getElementById('baTcrBackdrop').classList.add('active');
   }
 
   function renderJellyCard(){
@@ -7281,7 +7243,6 @@ const SKILLS = {
         case 'jelly-fix-kill': openKillFixModal(); break;
         case 'jelly-forecast': openJellyForecast(); break;
         case 'jelly-pull-cancel': jellyCancelPull(); break;
-        case 'tcr-open': openTcrModal(t.dataset.tcrId); break;
         case 'tcr-scroll': { const w=document.getElementById('baTcrWrap'); if(w) w.scrollIntoView({behavior:'smooth', block:'start'}); break; }
         case 'jelly-cancel-spawn':
           baConfirm('取消回報','確認要取消這次「未確認飛行物體」出現回報（誤報）？出現紀錄會清除。').then(ok=>{ if(ok) jellyCancelSpawn(); }); break;
