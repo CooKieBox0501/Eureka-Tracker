@@ -684,21 +684,13 @@ const WX_ICON = {
   .tcr-title { font-family: var(--font-cjk); font-size: 16px; font-weight: 700; color: #c9a3ff; }
   .tcr-sub { font-size: 12px; color: var(--ink-faded); }
   .tcr-sub a { color: #c9a3ff; }
-  .tcr-list { display: flex; flex-direction: column; gap: 6px; }
-  .tcr-row { display: grid; grid-template-columns: 150px 1fr auto auto; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--border-light); border-left: 3px solid #a878ff; border-radius: 4px; background: rgba(16,13,24,0.45); color: inherit; text-decoration: none; transition: border-color .15s; }
-  .tcr-row:hover { border-color: #a878ff; }
-  .tcr-row.done { opacity: 0.5; border-left-color: #666; }
-  .tcr-time { font-family: var(--font-mono); font-size: 13px; color: var(--ink-bright); }
-  .tcr-host { font-size: 14px; font-weight: 700; color: var(--ink-bright); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tcr-vc { font-size: 12px; color: var(--ink-faded); margin-left: 6px; font-weight: 400; }
-  .tcr-app { font-size: 13px; color: var(--ink-faded); white-space: nowrap; }
-  .tcr-app b { color: var(--gold-bright); }
-  .tcr-st { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 10px; white-space: nowrap; border: 1px solid var(--border-light); color: var(--ink-faded); }
-  .tcr-st-recruiting { color: #8fd18f; border-color: #4caf50; background: rgba(76,175,80,0.15); }
-  .tcr-st-formed { color: var(--gold-bright); border-color: var(--gold-deep); background: rgba(212,168,75,0.15); }
-  .tcr-st-ongoing { color: #ec8b88; border-color: #d9534f; background: rgba(217,83,79,0.15); }
-  .tcr-empty { color: var(--ink-faded); text-align: center; padding: 18px 8px; font-size: 13px; }
-  @media (max-width: 640px) { .tcr-row { grid-template-columns: 1fr auto; } .tcr-time { grid-column: 1 / -1; } }
+  .tcr-msg { color: var(--ink-faded); text-align: center; padding: 10px 8px; font-size: 13px; }
+  .tcr-cal a.sch-event { display: block; color: #fff; text-decoration: none; }
+  .tcr-cal .se-sub { font-size: 11px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
+  .tcr-cal .sch-event.done { opacity: 0.55; }
+  .tcr-cal .sch-ev-status { background: rgba(0,0,0,0.35); color: #fff; }
+  .tcr-cal .sch-event { padding: 2px 5px; line-height: 1.2; }
+  .tcr-cal .sch-event .se-name { font-size: 13px; }
 
   /* ===== 文理技能查表 ===== */
   .lg-wrap { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: start; }
@@ -6073,7 +6065,7 @@ const SKILLS = {
           <span class="tcr-title">📅 tcrecruit 開團招募（未來七天 · 繁中服）</span>
           <span class="tcr-sub">時間以「${esc(tzLabel())}」顯示 · 資料來源 <a href="https://tcrecruit.vercel.app/" target="_blank" rel="noopener noreferrer">tcrecruit 招募站 ↗</a></span>
         </div>
-        <div class="tcr-list" id="baTcrList">${tcrListHtml()}</div>
+        <div id="baTcrList">${tcrCalendarHtml()}</div>
       </div>`;
     tcrEnsure();
   }
@@ -6096,7 +6088,7 @@ const SKILLS = {
       .finally(()=>{
         if (to) clearTimeout(to);
         tcrState.loading = false; tcrState.at = Date.now();
-        const l = document.getElementById('baTcrList'); if (l) l.innerHTML = tcrListHtml();
+        const l = document.getElementById('baTcrList'); if (l) l.innerHTML = tcrCalendarHtml();
         const sm = document.getElementById('baTcrSummary'); if (sm) sm.innerHTML = tcrSummaryHtml();
       });
   }
@@ -6115,25 +6107,59 @@ const SKILLS = {
     const items = tcrItems();
     if (!items) return tcrState.err ? '暫時無法取得資料' : '讀取中…';
     const open = items.filter(x=> x.status === 'recruiting').length;
-    return `未來七天招募中 <b>${open}</b> 團 · 查看清單 ↓`;
+    return `未來七天招募中 <b>${open}</b> 團 · 查看排班表 ↓`;
   }
-  function tcrListHtml(){
+  // 版面沿用原「未來七天主催開團排班表」：最左為今天、最右為第 7 天，每欄 24 小時。
+  // API 沒有結束時間，每團以開打時間起 2 小時的色塊顯示；點色塊開啟該團的招募頁面。
+  const TCR_BLOCK_MS = 2*3600*1000;
+  const TCR_COLOR = { recruiting:'#7a5cc8', formed:'#b8893a', ongoing:'#c0504d', ended:'#555555', cancelled:'#555555' };
+  function tcrCalendarHtml(){
     const items = tcrItems();
-    if (!items) return `<div class="tcr-empty">${tcrState.err ? '暫時無法取得 tcrecruit 資料，請稍後再試或直接前往招募站。' : '讀取中…'}</div>`;
-    if (!items.length) return `<div class="tcr-empty">未來七天目前沒有繁中服開團招募。</div>`;
-    return items.map(x=>{
-      const d = tzDate(x._ts);
-      const when = `${d.getMonth()+1}/${d.getDate()}（${DOW[d.getDay()]}） ${tzHM(x._ts)}`;
-      const done = (x.status === 'ended' || x.status === 'cancelled');
-      const st = TCR_STATUS[x.status] || esc(x.status || '');
-      const url = /^https:\/\/tcrecruit\.vercel\.app\//.test(x.url || '') ? x.url : 'https://tcrecruit.vercel.app/';
-      return `<a class="tcr-row ${done?'done':''}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">
-        <span class="tcr-time">${when}</span>
-        <span class="tcr-host">${esc(x.host || '?')}${x.vc ? `<span class="tcr-vc">🎙 ${esc(x.vc)}</span>` : ''}</span>
-        <span class="tcr-app">報名 <b>${Number(x.applicants) || 0}</b> 人</span>
-        <span class="tcr-st tcr-st-${esc(x.status || '')}">${st}</span>
-      </a>`;
-    }).join('');
+    let msg = '';
+    if (!items) msg = tcrState.err ? '暫時無法取得 tcrecruit 資料，請稍後再試或直接前往招募站。' : '讀取中…';
+    else if (!items.length) msg = '未來七天目前沒有繁中服開團招募。';
+    const TZ_SHIFT = tzShiftMs();
+    const today = new Date(Date.now() + TZ_SHIFT); today.setHours(0,0,0,0);
+    const days = [];
+    for (let i=0;i<7;i++){ const d=new Date(today); d.setDate(d.getDate()+i); days.push(d); }
+    let heads = '<div class="sch-corner"></div>';
+    days.forEach((d,i)=>{
+      heads += `<div class="sch-dayhead ${i===0?'today':''}">
+        <div>${d.getMonth()+1}/${d.getDate()}</div>
+        <div class="sd-dow">週${DOW[d.getDay()]}</div></div>`;
+    });
+    let timecol = '<div class="sch-timecol">';
+    for (let h=0;h<24;h++) timecol += `<div class="sch-hourlabel">${String(h).padStart(2,'0')}:00</div>`;
+    timecol += '</div>';
+    let cols = '';
+    days.forEach(d=>{
+      const dayStart = d.getTime(); const dayEnd = dayStart + 24*3600*1000;
+      let evHtml = '';
+      (items||[]).forEach(x=>{
+        const st0 = x._ts + TZ_SHIFT;
+        const segStart = Math.max(st0, dayStart);
+        const segEnd = Math.min(st0 + TCR_BLOCK_MS, dayEnd);
+        if (segEnd <= segStart) return;
+        const topPct = (segStart - dayStart) / (24*3600*1000) * 100;
+        const hPct = (segEnd - segStart) / (24*3600*1000) * 100;
+        const color = TCR_COLOR[x.status] || '#7a5cc8';
+        const done = (x.status === 'ended' || x.status === 'cancelled');
+        const st = TCR_STATUS[x.status] || esc(x.status || '');
+        const url = /^https:\/\/tcrecruit\.vercel\.app\//.test(x.url || '') ? x.url : 'https://tcrecruit.vercel.app/';
+        const n = Number(x.applicants) || 0;
+        const tip = `${tzHM(x._ts)} ${x.host || '?'} · ${st} · 報名 ${n} 人${x.vc ? ' · 🎙 '+x.vc : ''}`;
+        evHtml += `<a class="sch-event ${done?'done':''}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(tip)}"
+          style="top:${topPct}%; height:${Math.max(hPct,5)}%; background:${color}; border-left-color:#ffffff88;">
+          <div class="se-row1"><span class="se-time">${tzHM(x._ts)}</span><span class="sch-ev-status">${st}</span></div>
+          <div class="se-name">${esc(x.host || '?')}</div>
+          <div class="se-sub">報名 ${n} 人${x.vc ? ' · 🎙 '+esc(x.vc) : ''}</div>
+        </a>`;
+      });
+      let lines = '';
+      for (let h=0;h<24;h++) lines += '<div class="sch-hourline"></div>';
+      cols += `<div class="sch-daycol">${lines}${evHtml}</div>`;
+    });
+    return `${msg ? `<div class="tcr-msg">${msg}</div>` : ''}<div class="sch-calendar tcr-cal">${heads}${timecol}${cols}</div>`;
   }
 
   function renderJellyCard(){
