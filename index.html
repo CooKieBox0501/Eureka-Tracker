@@ -3712,6 +3712,7 @@ const WX_ICON = {
   .snm-cat.lord{background:rgba(212,168,75,0.18);color:var(--gold-bright);}
   .snm-cat.other{background:rgba(255,255,255,0.06);color:var(--ink-faded);}
   .snm-lv{display:inline-block;font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--gold);background:rgba(212,168,75,0.1);padding:1px 6px;border-radius:3px;margin-right:5px;}
+  @media (max-width: 480px){ .sound-settings-section .sound-select{ min-width:0; width:108px; padding-left:6px; padding-right:2px; } .sound-settings-section .sound-row .modal-btn.small{ white-space:nowrap; flex-shrink:0; } }
   .track-quick{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:10px;}
   .track-quick-label{font-size:12px;color:var(--ink-faded);}
 
@@ -4365,17 +4366,33 @@ const WX_ICON = {
           <span class="slider"></span>
         </label>
       </label>
-      <div class="ba-set-note" style="margin:2px 0 6px;">總開關開啟後，可再各別選擇要收到哪些島的新島提示音。</div>
+      <div class="ba-set-note" style="margin:2px 0 6px;">總開關開啟後，可以分別選擇要收到哪些島的提示音，每座島也能使用不同的音效。</div>
       <label class="sound-row"><span class="sound-label" style="padding-left:12px;">└ 常風之地</span>
-        <label class="switch"><input type="checkbox" data-reset-zone="anemos"><span class="slider"></span></label></label>
+        <div style="display:flex; gap:6px; flex:1; justify-content:flex-end; align-items:center;">
+          <select class="sound-select" data-reset-effect="anemos" aria-label="常風之地新島音效"></select>
+          <button class="modal-btn small" type="button" data-reset-test="anemos" title="試聽常風之地新島音效">▶</button>
+          <label class="switch"><input type="checkbox" data-reset-zone="anemos"><span class="slider"></span></label>
+        </div></label>
       <label class="sound-row"><span class="sound-label" style="padding-left:12px;">└ 恆冰之地</span>
-        <label class="switch"><input type="checkbox" data-reset-zone="pagos"><span class="slider"></span></label></label>
+        <div style="display:flex; gap:6px; flex:1; justify-content:flex-end; align-items:center;">
+          <select class="sound-select" data-reset-effect="pagos" aria-label="恆冰之地新島音效"></select>
+          <button class="modal-btn small" type="button" data-reset-test="pagos" title="試聽恆冰之地新島音效">▶</button>
+          <label class="switch"><input type="checkbox" data-reset-zone="pagos"><span class="slider"></span></label>
+        </div></label>
       <label class="sound-row"><span class="sound-label" style="padding-left:12px;">└ 湧火之地</span>
-        <label class="switch"><input type="checkbox" data-reset-zone="pyros"><span class="slider"></span></label></label>
+        <div style="display:flex; gap:6px; flex:1; justify-content:flex-end; align-items:center;">
+          <select class="sound-select" data-reset-effect="pyros" aria-label="湧火之地新島音效"></select>
+          <button class="modal-btn small" type="button" data-reset-test="pyros" title="試聽湧火之地新島音效">▶</button>
+          <label class="switch"><input type="checkbox" data-reset-zone="pyros"><span class="slider"></span></label>
+        </div></label>
       <label class="sound-row"><span class="sound-label" style="padding-left:12px;">└ 豐水之地</span>
-        <label class="switch"><input type="checkbox" data-reset-zone="hydatos"><span class="slider"></span></label></label>
+        <div style="display:flex; gap:6px; flex:1; justify-content:flex-end; align-items:center;">
+          <select class="sound-select" data-reset-effect="hydatos" aria-label="豐水之地新島音效"></select>
+          <button class="modal-btn small" type="button" data-reset-test="hydatos" title="試聽豐水之地新島音效">▶</button>
+          <label class="switch"><input type="checkbox" data-reset-zone="hydatos"><span class="slider"></span></label>
+        </div></label>
       <label class="sound-row">
-        <span class="sound-label">新島重置 — 音效</span>
+        <span class="sound-label">新島重置 — 共用音效</span>
         <div style="display:flex; gap:6px; flex:1; justify-content:flex-end; align-items:center;">
           <select id="soundResetEffect" class="sound-select">
             <option value="duduDu">嘟嘟嘟（預設）</option>
@@ -4387,6 +4404,17 @@ const WX_ICON = {
         </div>
       </label>
       <hr style="border:none;border-top:1px dashed var(--border);margin:12px 0;">
+      <div class="settings-subtitle" style="font-size:11px;">💬 聊天室</div>
+      <label class="sound-row">
+        <span class="sound-label">新訊息提示音</span>
+        <div style="display:flex; gap:6px; flex:1; justify-content:flex-end; align-items:center;">
+          <select id="soundChatEffect" class="sound-select" aria-label="聊天室音效"></select>
+          <button class="modal-btn small" type="button" id="soundChatTestBtn" title="試聽聊天室音效">▶</button>
+          <label class="switch"><input type="checkbox" id="soundChatToggle"><span class="slider"></span></label>
+        </div>
+      </label>
+      <div class="ba-set-note" style="margin:2px 0 6px;">其他人在聊天室發言時會響，10 秒內最多響一次。</div>
+      <hr style="border:none;border-top:1px dashed var(--border);margin:12px 0;">
       <label class="sound-row">
         <span class="sound-label">主音量</span>
         <div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end;">
@@ -4395,8 +4423,8 @@ const WX_ICON = {
         </div>
       </label>
       <hr style="border:none;border-top:1px dashed var(--border);margin:12px 0;">
-      <div class="settings-subtitle">自訂音效（可上傳 2 份，四種情境共用）</div>
-      <div class="ba-set-note" style="margin-bottom:10px;">支援 mp3 / ogg / wav，≤120KB、≤5 秒。上傳後可在「一般 NM 音效」「新島重置」「水母音效」「服務台音效」自由選用。</div>
+      <div class="settings-subtitle">自訂音效（可上傳 3 份，所有提示音共用）</div>
+      <div class="ba-set-note" style="margin-bottom:10px;">支援 mp3 / ogg / wav，≤120KB、≤5 秒。上傳後可以在各個音效選單中選用。</div>
       <!-- 自訂槽 1 -->
       <label class="sound-row">
         <span class="sound-label">自訂音效 1<br><span id="soundCustom1Name" style="font-size:11px;color:var(--ink-faded);">尚未上傳</span></span>
@@ -4415,6 +4443,16 @@ const WX_ICON = {
           <button class="modal-btn small" data-sound-upload-slot="custom2">📤 上傳</button>
           <button class="link-btn" data-sound-del-slot="custom2" style="display:none;">移除</button>
           <input type="file" data-sound-file-slot="custom2" accept=".mp3,.ogg,.wav,audio/mpeg,audio/ogg,audio/wav,audio/x-wav" style="display:none;">
+        </div>
+      </label>
+      <!-- 自訂槽 3 -->
+      <label class="sound-row">
+        <span class="sound-label">自訂音效 3<br><span id="soundCustom3Name" style="font-size:11px;color:var(--ink-faded);">尚未上傳</span></span>
+        <div style="display:flex; gap:6px; flex:1; justify-content:flex-end; align-items:center;">
+          <button class="modal-btn small" data-sound-test-slot="custom3" title="試聽">▶</button>
+          <button class="modal-btn small" data-sound-upload-slot="custom3">📤 上傳</button>
+          <button class="link-btn" data-sound-del-slot="custom3" style="display:none;">移除</button>
+          <input type="file" data-sound-file-slot="custom3" accept=".mp3,.ogg,.wav,audio/mpeg,audio/ogg,audio/wav,audio/x-wav" style="display:none;">
         </div>
       </label>
       <div id="soundUploadStatus" style="display:none; padding: 8px 12px; font-size: 12px; margin:8px 0;"></div>
@@ -4450,7 +4488,7 @@ const WX_ICON = {
       <div class="sound-settings-section">
         <div class="settings-subtitle">追蹤的 NM（勾選才會顯示）</div>
         <div class="track-quick">
-          <span class="track-quick-label">快速：</span>
+          <span class="track-quick-label">四島：</span>
           <button class="modal-btn small" data-track-bulk="bao-on">八寶全開</button>
           <button class="modal-btn small" data-track-bulk="lord-on">島主全開</button>
           <button class="modal-btn small" data-track-bulk="other-on">其它全開</button>
@@ -4461,6 +4499,11 @@ const WX_ICON = {
           <button class="sound-nm-tab" data-zone="pagos">恆冰</button>
           <button class="sound-nm-tab" data-zone="pyros">湧火</button>
           <button class="sound-nm-tab" data-zone="hydatos">豐水</button>
+        </div>
+        <div class="track-quick">
+          <span class="track-quick-label" id="trackIslandLabel">常風：</span>
+          <button class="modal-btn small" data-track-bulk="island-on">本島全開</button>
+          <button class="modal-btn small" data-track-bulk="island-off">本島全關</button>
         </div>
         <div class="sound-cat-filter" id="trackCatFilter">
           <span class="scf-label">篩選：</span>
@@ -8554,14 +8597,18 @@ async function processAuthCallback() {
     baShow: {},         // 兵武塔顯示開關 {jelly:bool, desk:bool}，預設關
     resetEnabled: true, // 新島重置提示音總開關，預設開
     resetZones: { anemos: true, pagos: true, pyros: true, hydatos: true }, // v2.8.5：四島各自開關，預設全開
-    // 四情境各自選音效：'duduDu' | 'quack' | 'custom1' | 'custom2'
+    // 各情境的音效：SYNTH_SOUNDS 的 key | 'quack' | 'custom1' ~ 'custom3'
     effectGeneral: 'duduDu',  // 一般 NM
     effectJelly: 'duduDu',    // 水母
     effectDesk: 'duduDu',     // 服務台
     effectReset: 'duduDu',    // 新島重置
-    // 兩個自訂音效槽
+    resetEffects: {},         // 各島新島音效 {anemos:'…'}；沒設定的島沿用 effectReset
+    effectChat: 'bubble',     // 聊天室新訊息
+    chatEnabled: true,        // 聊天室提示音開關，預設開
+    // 三個自訂音效槽
     custom1Url: null, custom1Name: null,
     custom2Url: null, custom2Name: null,
+    custom3Url: null, custom3Name: null,
     // 向後相容（舊欄位，載入時會 migrate 到上面）
     effect: 'duduDu', customUrl: null, customName: null,
   };
@@ -8586,6 +8633,11 @@ async function processAuthCallback() {
       custom1Name: typeof v.custom1Name === 'string' ? v.custom1Name : (typeof v.customName === 'string' ? v.customName : null),
       custom2Url: typeof v.custom2Url === 'string' ? v.custom2Url : null,
       custom2Name: typeof v.custom2Name === 'string' ? v.custom2Name : null,
+      custom3Url: typeof v.custom3Url === 'string' ? v.custom3Url : null,
+      custom3Name: typeof v.custom3Name === 'string' ? v.custom3Name : null,
+      resetEffects: (v.resetEffects && typeof v.resetEffects === 'object') ? v.resetEffects : {},
+      effectChat: typeof v.effectChat === 'string' ? v.effectChat : 'bubble',
+      chatEnabled: v.chatEnabled !== false,
       // 保留舊欄位相容（不再使用，但避免覆寫遺失）
       effect: oldEffect, customUrl: (typeof v.customUrl==='string'?v.customUrl:null), customName: (typeof v.customName==='string'?v.customName:null),
     };
@@ -8606,6 +8658,11 @@ async function processAuthCallback() {
       custom1Name: soundPrefs.custom1Name || null,
       custom2Url: soundPrefs.custom2Url || null,
       custom2Name: soundPrefs.custom2Name || null,
+      custom3Url: soundPrefs.custom3Url || null,
+      custom3Name: soundPrefs.custom3Name || null,
+      resetEffects: soundPrefs.resetEffects || {},
+      effectChat: soundPrefs.effectChat || 'bubble',
+      chatEnabled: soundPrefs.chatEnabled !== false,
     };
   }
   // Constants for upload validation
@@ -8691,28 +8748,36 @@ async function processAuthCallback() {
     }
   }
 
-  // Synthesized "嘟嘟嘟": three rising tones
-  function playSynthDuduDu(volScale) {
+  // 內建合成音效。notes 每項為 [頻率Hz, 開始秒, 長度秒, 結束頻率Hz(選填，用於滑音)]
+  const SYNTH_SOUNDS = {
+    duduDu:   { label: '嘟嘟嘟', type: 'triangle', peak: 0.85, notes: [[784, 0, 0.14], [988, 0.16, 0.14], [1175, 0.32, 0.32]] },
+    dingDong: { label: '叮咚',   type: 'sine',     peak: 0.85, notes: [[1047, 0, 0.45], [784, 0.35, 0.8]] },
+    chime:    { label: '風鈴',   type: 'sine',     peak: 0.5,  notes: [[2093, 0, 0.5], [1760, 0.09, 0.5], [2637, 0.2, 0.6], [2349, 0.34, 0.9]] },
+    harp:     { label: '豎琴',   type: 'triangle', peak: 0.6,  notes: [[523, 0, 0.5], [622, 0.08, 0.5], [784, 0.16, 0.5], [932, 0.24, 0.5], [1245, 0.32, 0.9]] },
+    horn:     { label: '號角',   type: 'sawtooth', peak: 0.35, notes: [[294, 0, 0.35], [440, 0.3, 0.9]] },
+    alarm:    { label: '警報',   type: 'square',   peak: 0.3,  notes: [[880, 0, 0.18], [659, 0.2, 0.18], [880, 0.4, 0.18], [659, 0.6, 0.18]] },
+    drum:     { label: '鼓聲',   type: 'sine',     peak: 1,    notes: [[210, 0, 0.25, 70], [210, 0.22, 0.25, 70], [260, 0.48, 0.45, 80]] },
+    bubble:   { label: '啵啵',   type: 'sine',     peak: 0.8,  notes: [[420, 0, 0.12, 900], [560, 0.14, 0.14, 1200]] },
+  };
+  const CUSTOM_SLOTS = ['custom1', 'custom2', 'custom3'];
+  function playSynth(id, volScale) {
     const ctx = getAudioCtx();
     if (!ctx) return;
-    const peak = 0.85 * volScale;
+    const def = SYNTH_SOUNDS[id] || SYNTH_SOUNDS.duduDu;
     const now = ctx.currentTime;
-    const tones = [
-      { freq: 784,  start: now + 0.00, dur: 0.14 },
-      { freq: 988,  start: now + 0.16, dur: 0.14 },
-      { freq: 1175, start: now + 0.32, dur: 0.32 },
-    ];
-    tones.forEach(tone => {
+    def.notes.forEach(([freq, at, dur, freqEnd]) => {
+      const start = now + at;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.value = tone.freq;
-      gain.gain.setValueAtTime(0, tone.start);
-      gain.gain.linearRampToValueAtTime(peak, tone.start + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, tone.start + tone.dur);
+      osc.type = def.type;
+      osc.frequency.setValueAtTime(freq, start);
+      if (freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, start + dur);
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(def.peak * volScale, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
       osc.connect(gain).connect(ctx.destination);
-      osc.start(tone.start);
-      osc.stop(tone.start + tone.dur + 0.05);
+      osc.start(start);
+      osc.stop(start + dur + 0.05);
     });
   }
 
@@ -8728,21 +8793,21 @@ async function processAuthCallback() {
     src.start();
   }
 
-  // 解析某情境要用的音效 id（'duduDu'|'quack'|'custom1'|'custom2'）
-  function effectForScenario(scenario){
+  // 解析某情境要用的音效 id；新島重置可指定島嶼，沒單獨設定的島沿用共用音效
+  function effectForScenario(scenario, zone){
     if (scenario === 'jelly') return soundPrefs.effectJelly || 'duduDu';
     if (scenario === 'desk') return soundPrefs.effectDesk || 'duduDu';
-    if (scenario === 'reset') return soundPrefs.effectReset || 'duduDu';
+    if (scenario === 'chat') return soundPrefs.effectChat || 'bubble';
+    if (scenario === 'reset') return (zone && (soundPrefs.resetEffects || {})[zone]) || soundPrefs.effectReset || 'duduDu';
     return soundPrefs.effectGeneral || soundPrefs.effect || 'duduDu';
   }
   // 取自訂槽的 url/name
   function customSlot(which){
-    if (which === 'custom2') return { url: soundPrefs.custom2Url, name: soundPrefs.custom2Name };
-    return { url: soundPrefs.custom1Url, name: soundPrefs.custom1Name };
+    return { url: soundPrefs[which + 'Url'], name: soundPrefs[which + 'Name'] };
   }
 
-  // Main play function — scenario: 'general' | 'jelly' | 'desk' | 'reset'
-  async function playAlertSound(scenario) {
+  // Main play function — scenario: 'general' | 'jelly' | 'desk' | 'reset' | 'chat'
+  async function playAlertSound(scenario, zone) {
     const ctx = getAudioCtx();
     if (!ctx) return;
     if (ctx.state === 'suspended') return;
@@ -8751,23 +8816,16 @@ async function processAuthCallback() {
     if (volPct <= 0) return;
     const volScale = Math.pow(volPct / 100, 2.2);
 
-    const effect = effectForScenario(scenario || 'general');
-    if (effect === 'duduDu') {
-      playSynthDuduDu(volScale);
-    } else if (effect === 'quack') {
-      const buf = await getSoundBuffer('quack', BUILT_IN_SOUNDS.quack);
-      if (buf) playBuffer(buf, volScale); else playSynthDuduDu(volScale);
-    } else if (effect === 'custom1' || effect === 'custom2') {
+    const effect = effectForScenario(scenario || 'general', zone);
+    let buf = null;
+    if (effect === 'quack') {
+      buf = await getSoundBuffer('quack', BUILT_IN_SOUNDS.quack);
+    } else if (CUSTOM_SLOTS.includes(effect)) {
       const slot = customSlot(effect);
-      if (slot.url) {
-        const buf = await getSoundBuffer('custom_' + slot.url, slot.url);
-        if (buf) playBuffer(buf, volScale); else playSynthDuduDu(volScale);
-      } else {
-        playSynthDuduDu(volScale); // 槽未上傳 → fallback
-      }
-    } else {
-      playSynthDuduDu(volScale);
+      if (slot.url) buf = await getSoundBuffer('custom_' + slot.url, slot.url);
     }
+    if (buf) playBuffer(buf, volScale);
+    else playSynth(effect, volScale); // 未知或載入失敗的音效會改播嘟嘟嘟
   }
 
   function isSoundEnabledForNm(nmId) {
@@ -8831,7 +8889,7 @@ async function processAuthCallback() {
       seen.add(k);
       if (!soundPlayedResetKeys.has(k)) {
         soundPlayedResetKeys.add(k);
-        if (isResetSoundEnabled(zone)) playAlertSound('reset');
+        if (isResetSoundEnabled(zone)) playAlertSound('reset', zone);
       }
     });
     if (soundPlayedResetKeys.size > 200) {
@@ -8891,6 +8949,21 @@ async function processAuthCallback() {
     if (soundPlayedOtherKeys.size > 600) {
       soundPlayedOtherKeys.forEach(k => { if (!seen.has(k)) soundPlayedOtherKeys.delete(k); });
     }
+  }
+
+  // 聊天室新訊息提示音：首次快照不響、自己的訊息不響、正在看聊天室時不響，10 秒內最多響一次。
+  const CHAT_SOUND_GAP_MS = 10000;
+  let chatSoundLastTs = null; // null = 尚未建立基線
+  let chatSoundPlayedAt = 0;
+  function handleChatForSound(messages, myUid, watching) {
+    const newest = messages.reduce((m, x) => (x.uid !== myUid && x.ts > m) ? x.ts : m, 0);
+    if (chatSoundLastTs === null) { chatSoundLastTs = newest; return; }
+    if (newest <= chatSoundLastTs) return;
+    chatSoundLastTs = newest;
+    if (watching || !soundPrefs.enabled || soundPrefs.chatEnabled === false) return;
+    if (Date.now() - chatSoundPlayedAt < CHAT_SOUND_GAP_MS) return;
+    chatSoundPlayedAt = Date.now();
+    playAlertSound('chat');
   }
 
   // Persistence
@@ -8990,19 +9063,21 @@ async function processAuthCallback() {
     volumeSlider.value = curVol;
     volumeLabel.textContent = `${curVol}%`;
 
-    // 三情境音效下拉：選項依自訂槽是否存在動態調整
-    const c1 = !!soundPrefs.custom1Url, c2 = !!soundPrefs.custom2Url;
-    const optsHtml = ()=>{
-      let o = `<option value="duduDu">嘟嘟嘟（預設）</option><option value="quack">呱呱</option>`;
-      o += `<option value="custom1"${c1?'':' disabled'}>自訂音效 1${c1?'':'（未上傳）'}</option>`;
-      o += `<option value="custom2"${c2?'':' disabled'}>自訂音效 2${c2?'':'（未上傳）'}</option>`;
-      return o;
-    };
-    const setSel = (id, val)=>{ const el=document.getElementById(id); if(el){ el.innerHTML=optsHtml(); el.value=val||'duduDu'; if(el.selectedIndex<0) el.value='duduDu'; } };
+    // 音效下拉：內建音效 + 自訂槽（未上傳的停用）
+    const optsHtml = Object.entries(SYNTH_SOUNDS).map(([id, d]) => `<option value="${id}">${d.label}</option>`).join('')
+      + '<option value="quack">呱呱</option>'
+      + CUSTOM_SLOTS.map((slot, i) => { const has = !!customSlot(slot).url; return `<option value="${slot}"${has?'':' disabled'}>自訂音效 ${i+1}${has?'':'（未上傳）'}</option>`; }).join('');
+    const fillSel = (el, val, extra)=>{ if(!el) return; el.innerHTML=(extra||'')+optsHtml; el.value=val; if(el.selectedIndex<0) el.selectedIndex=0; };
+    const setSel = (id, val)=> fillSel(document.getElementById(id), val || 'duduDu');
     setSel('soundEffectSelect', soundPrefs.effectGeneral);
     setSel('soundResetEffect', soundPrefs.effectReset);
+    setSel('soundChatEffect', soundPrefs.effectChat);
     setSel('baJellyEffect', soundPrefs.effectJelly);
     setSel('baDeskEffect', soundPrefs.effectDesk);
+    document.querySelectorAll('select[data-reset-effect]').forEach(el => {
+      fillSel(el, (soundPrefs.resetEffects || {})[el.dataset.resetEffect] || '', '<option value="">同共用音效</option>');
+    });
+    { const el = document.getElementById('soundChatToggle'); if (el) el.checked = soundPrefs.chatEnabled !== false; }
     { const el = document.getElementById('soundResetToggle'); if (el) el.checked = soundPrefs.resetEnabled !== false; }
     // v2.8.5：四島新島提示音子開關（總開關關閉時停用並淡化）
     {
@@ -9019,8 +9094,7 @@ async function processAuthCallback() {
     // 自訂槽名稱顯示 + 移除鈕
     const slotName = (slot, nameId)=>{
       const el=document.getElementById(nameId); if(!el) return;
-      const url = slot==='custom1'?soundPrefs.custom1Url:soundPrefs.custom2Url;
-      const nm = slot==='custom1'?soundPrefs.custom1Name:soundPrefs.custom2Name;
+      const { url, name: nm } = customSlot(slot);
       el.textContent = url ? ('已上傳：'+(nm||'自訂音效')) : '尚未上傳';
       const delBtn = document.querySelector(`[data-sound-del-slot="${slot}"]`);
       if (delBtn) delBtn.style.display = url ? '' : 'none';
@@ -9029,6 +9103,7 @@ async function processAuthCallback() {
     };
     slotName('custom1','soundCustom1Name');
     slotName('custom2','soundCustom2Name');
+    slotName('custom3','soundCustom3Name');
 
     if (guestNotice) {
       if (isLoggedIn()) {
@@ -9167,6 +9242,30 @@ async function processAuthCallback() {
       soundPrefs.enabled = oldEnabled;
     });
 
+    // 各島新島音效：選擇與試聽
+    document.querySelectorAll('select[data-reset-effect]').forEach(el => {
+      el.addEventListener('change', () => {
+        soundPrefs.resetEffects = { ...(soundPrefs.resetEffects || {}) };
+        if (el.value) soundPrefs.resetEffects[el.dataset.resetEffect] = el.value;
+        else delete soundPrefs.resetEffects[el.dataset.resetEffect];
+        saveSoundPrefs();
+      });
+    });
+    document.querySelectorAll('[data-reset-test]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const ctx = getAudioCtx(); if (ctx && ctx.state === 'suspended') await ctx.resume();
+        playAlertSound('reset', btn.dataset.resetTest);
+      });
+    });
+    // 聊天室提示音
+    const chatToggle = document.getElementById('soundChatToggle');
+    if (chatToggle) chatToggle.addEventListener('change', () => { soundPrefs.chatEnabled = chatToggle.checked; saveSoundPrefs(); });
+    const chatTestBtn = document.getElementById('soundChatTestBtn');
+    if (chatTestBtn) chatTestBtn.addEventListener('click', async () => {
+      const ctx = getAudioCtx(); if (ctx && ctx.state === 'suspended') await ctx.resume();
+      playAlertSound('chat');
+    });
+
     // 兵武塔四開關
     const baToggle = (id, fn)=>{ const el=document.getElementById(id); if(el) el.addEventListener('change', ()=>{ fn(el.checked); saveSoundPrefs(); if(window.BA&&window.BA.renderAll) window.BA.renderAll(); }); };
     baToggle('baToggleJellySound', v=>{ if(!soundPrefs.perNm) soundPrefs.perNm={}; soundPrefs.perNm['ba_jellyfish']=v; });
@@ -9230,10 +9329,11 @@ async function processAuthCallback() {
     const wireEffect = (id, key)=>{ const el=document.getElementById(id); if(el) el.addEventListener('change', ()=>{ soundPrefs[key]=el.value; saveSoundPrefs(); }); };
     wireEffect('soundEffectSelect', 'effectGeneral');
     wireEffect('soundResetEffect', 'effectReset');
+    wireEffect('soundChatEffect', 'effectChat');
     wireEffect('baJellyEffect', 'effectJelly');
     wireEffect('baDeskEffect', 'effectDesk');
 
-    // 自訂槽上傳（custom1 / custom2）
+    // 自訂槽上傳（custom1 ~ custom3）
     document.querySelectorAll('[data-sound-upload-slot]').forEach(btn=>{
       const slot = btn.dataset.soundUploadSlot;
       const fileInput = document.querySelector(`[data-sound-file-slot="${slot}"]`);
@@ -9254,7 +9354,7 @@ async function processAuthCallback() {
     document.querySelectorAll('[data-sound-test-slot]').forEach(btn=>{
       btn.addEventListener('click', async ()=>{
         const slot=btn.dataset.soundTestSlot;
-        const url = slot==='custom2'?soundPrefs.custom2Url:soundPrefs.custom1Url;
+        const url = customSlot(slot).url;
         if(!url){ showSoundUploadStatus('warn','此槽尚未上傳音效'); return; }
         try{ const ctx=getAudioCtx(); if(ctx&&ctx.state==='suspended') await ctx.resume();
           const buf=await getSoundBuffer('custom_'+url,url); if(buf) playBuffer(buf, Math.pow(((soundPrefs.volume??50)/100),2.2)); }catch(e){}
@@ -9303,13 +9403,13 @@ async function processAuthCallback() {
 
   // Main upload handler — validates + uploads to Firebase Storage
   async function handleSoundUpload(file, slot) {
-    slot = (slot === 'custom2') ? 'custom2' : 'custom1';
+    if (!CUSTOM_SLOTS.includes(slot)) slot = 'custom1';
     if (!isLoggedIn() || !currentUser) {
       showSoundUploadStatus('err', '請先登入後再上傳');
       return;
     }
     if (file.size > SOUND_UPLOAD_MAX_BYTES) {
-      showSoundUploadStatus('err', `檔案大小 ${(file.size / 1024).toFixed(1)} KB 超過 50 KB 限制`);
+      showSoundUploadStatus('err', `檔案大小 ${(file.size / 1024).toFixed(1)} KB 超過 120 KB 限制`);
       return;
     }
     const okType = SOUND_UPLOAD_ACCEPT_TYPES.some(t => file.type === t) || /\.(mp3|ogg|wav)$/i.test(file.name);
@@ -9352,11 +9452,10 @@ async function processAuthCallback() {
       } catch (e) {}
 
       // 更新對應槽位
-      if (slot === 'custom2') { soundPrefs.custom2Url = url; soundPrefs.custom2Name = file.name; }
-      else { soundPrefs.custom1Url = url; soundPrefs.custom1Name = file.name; }
+      soundPrefs[slot + 'Url'] = url; soundPrefs[slot + 'Name'] = file.name;
       await saveSoundPrefs();
       renderSoundSettingsModal();
-      showSoundUploadStatus('ok', `已上傳「${file.name}」至自訂音效 ${slot==='custom2'?'2':'1'}`);
+      showSoundUploadStatus('ok', `已上傳「${file.name}」至自訂音效 ${slot.slice(-1)}`);
     } catch (e) {
       console.warn('[sound] upload failed', e);
       showSoundUploadStatus('err', '上傳失敗：' + (e.message || '未知錯誤'));
@@ -9365,7 +9464,7 @@ async function processAuthCallback() {
 
   // Remove a custom sound slot (file + prefs)
   async function handleDeleteCustomSound(slot) {
-    slot = (slot === 'custom2') ? 'custom2' : 'custom1';
+    if (!CUSTOM_SLOTS.includes(slot)) slot = 'custom1';
     if (!isLoggedIn() || !currentUser) return;
     showSoundUploadStatus('info', '移除中…');
     try {
@@ -9377,15 +9476,16 @@ async function processAuthCallback() {
           if (item.name.startsWith(slot + '.')) { try { await item.delete(); } catch (e) {} }
         }
       } catch (e) {}
-      const oldUrl = slot==='custom2'?soundPrefs.custom2Url:soundPrefs.custom1Url;
-      if (slot==='custom2'){ soundPrefs.custom2Url=null; soundPrefs.custom2Name=null; }
-      else { soundPrefs.custom1Url=null; soundPrefs.custom1Name=null; }
+      const oldUrl = customSlot(slot).url;
+      soundPrefs[slot + 'Url'] = null; soundPrefs[slot + 'Name'] = null;
       // 任何情境若正用此槽 → 改回預設
-      ['effectGeneral','effectJelly','effectDesk'].forEach(k=>{ if(soundPrefs[k]===slot) soundPrefs[k]='duduDu'; });
+      ['effectGeneral','effectJelly','effectDesk','effectReset'].forEach(k=>{ if(soundPrefs[k]===slot) soundPrefs[k]='duduDu'; });
+      if (soundPrefs.effectChat === slot) soundPrefs.effectChat = 'bubble';
+      soundPrefs.resetEffects = Object.fromEntries(Object.entries(soundPrefs.resetEffects || {}).filter(([, e]) => e !== slot));
       if (oldUrl) delete soundBuffers['custom_'+oldUrl];
       await saveSoundPrefs();
       renderSoundSettingsModal();
-      showSoundUploadStatus('ok', `已移除自訂音效 ${slot==='custom2'?'2':'1'}`);
+      showSoundUploadStatus('ok', `已移除自訂音效 ${slot.slice(-1)}`);
     } catch (e) {
       showSoundUploadStatus('err', '移除失敗：' + (e.message || '未知錯誤'));
     }
@@ -10839,17 +10939,40 @@ async function checkAndRecordAction(actionType) {
   }
 
   /* ----------- BUSINESS LOGIC ----------- */
-  // v2.8.2: 從 fromSec 起，找該天氣第一個「有效時刻」。
-  // 若 fromSec 已落在目標天氣視窗內 → 回 fromSec；否則回 fromSec 之後第一個目標天氣視窗的 start。
-  function weatherEffectiveAtFrom(zone, targetWeather, fromSec) {
-    const WINDOW = 1400;
+  // 從 fromSec 起，找第一個同時符合該 NM 天氣與夜晚條件的時刻（秒）；找不到回 null。
+  // 天氣視窗固定 1400 秒，起點為 ET 0:00／8:00／16:00；夜晚為 ET 18:00–06:00。
+  function conditionReadyAtFrom(zone, nm, fromSec) {
+    const WINDOW = 1400, EH = 175;
     const ws0 = getCurrentWeatherWindowStart(fromSec);
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < 300; i++) {
       const s = ws0 + i * WINDOW;
-      const w = getWeatherForChance(zone, calculateWeatherChance(s));
-      if (w === targetWeather) return Math.max(fromSec, s);
+      if (nm.weather && getWeatherForChance(zone, calculateWeatherChance(s)) !== nm.weather) continue;
+      let a = s, b = s + WINDOW;
+      if (nm.timeReq === '夜晚') {
+        const hour = Math.round(s / EH) % 24;
+        if (hour === 8) continue;            // 08:00–16:00 全為白天
+        if (hour === 0) b = s + 6 * EH;      // 00:00–06:00 為夜晚
+        else a = s + 2 * EH;                 // 18:00–24:00 為夜晚
+      }
+      const t = Math.max(fromSec, a);
+      if (t < b) return t;
     }
     return null;
+  }
+
+  // 卡片、緊湊表、自定義追蹤共用的顯示內容，避免各處算法不一致。
+  // waitCond：冷卻結束時條件還沒到，倒數已算到條件符合的時刻。
+  function nmDisplay(info) {
+    if (info.status === 'cooldown') {
+      const waitCond = info.effectiveReadyAt > info.cooldownEndsAt;
+      const ms = waitCond ? info.effectiveMsRemaining : info.cooldownMsRemaining;
+      return { cls: 'cd', label: '冷卻中', text: formatCooldown(ms), sortSecs: ms / 1000, waitCond };
+    }
+    if (info.status === 'waiting') {
+      const sec = info.effectiveReadyAt ? info.effectiveMsRemaining / 1000 : null;
+      return { cls: 'waiting', label: '等待條件', text: sec != null ? formatSeconds(sec) : '—', sortSecs: sec != null ? sec : Infinity, waitCond: false };
+    }
+    return { cls: 'ready', label: '可以觸發', text: '', sortSecs: 0, waitCond: false };
   }
 
   // For a given NM, return { status, secondsRemaining, weatherInfo, nightInfo }
@@ -10888,17 +11011,14 @@ async function checkAndRecordAction(actionType) {
     else if (!weatherSatisfied || !nightSatisfied) status = 'waiting';
     else status = 'ready';
 
-    // v2.8.2: 有天氣限制的 NM，計算「冷卻結束後第一個天氣有效時刻」。
-    // 只新增欄位、不影響既有 status 判定，保持相容。
+    // 有天氣或夜晚限制的 NM，計算「冷卻結束後第一個符合條件的時刻」。不影響 status 判定。
     let effectiveReadyAt = cooldownEndsAt;
     let effectiveMsRemaining = cooldownMsRemaining;
-    if (nm.weather) {
-      const fromSec = Math.floor((cooldownEndsAt || now) / 1000);
-      const effSec = weatherEffectiveAtFrom(zone, nm.weather, fromSec);
-      if (effSec != null) {
-        effectiveReadyAt = effSec * 1000;
-        effectiveMsRemaining = Math.max(0, effectiveReadyAt - now);
-      }
+    if (nm.weather || nm.timeReq === '夜晚') {
+      const fromMs = Math.max(cooldownEndsAt, now);
+      const effSec = conditionReadyAtFrom(zone, nm, fromMs / 1000);
+      effectiveReadyAt = effSec != null ? effSec * 1000 : (onCooldown ? cooldownEndsAt : 0);
+      effectiveMsRemaining = Math.max(0, effectiveReadyAt - now);
     }
 
     return {
@@ -11628,36 +11748,10 @@ async function checkAndRecordAction(actionType) {
       if (info.lastSpawn) resetBtn.style.display = '';
       else resetBtn.style.display = 'none';
 
-      if (info.status === 'cooldown') {
-        // 冷卻中：上排「冷卻中」。v2.8.2 — 有天氣的 NM，若冷卻結束時還沒到天氣視窗，
-        // 右方倒數改算到「冷卻後第一個天氣有效時刻」，並在下排標「等待條件」。
-        labelEl.textContent = '冷卻中';
-        if (nm.weather && info.effectiveReadyAt > info.cooldownEndsAt) {
-          detailEl.innerHTML = '<span class="wait-cond">等待條件</span>';
-          valueEl.textContent = formatCooldown(info.effectiveMsRemaining);
-        } else {
-          detailEl.innerHTML = '';
-          valueEl.textContent = formatCooldown(info.cooldownMsRemaining);
-        }
-      } else if (info.status === 'waiting') {
-        // 等待條件：只顯示「等待條件」+ 右方倒數（下次條件剩餘）
-        let waitSec = null;
-        if (nm.weather && info.weatherInfo && !info.weatherInfo.isCurrent) {
-          waitSec = info.weatherInfo.startsIn;
-        }
-        if (nm.timeReq === '夜晚' && info.nightInfo && !info.nightInfo.isNight) {
-          // 取較晚者（兩條件都要滿足）
-          waitSec = Math.max(waitSec || 0, info.nightInfo.secondsUntilTransition);
-        }
-        labelEl.textContent = '等待條件';
-        valueEl.textContent = (waitSec != null) ? formatSeconds(waitSec) : '—';
-        detailEl.innerHTML = '';
-      } else {
-        // 可以觸發：只顯示「可以觸發」，詳細時間看「即將可觸發」列表
-        labelEl.textContent = '可以觸發';
-        valueEl.textContent = '✦';
-        detailEl.innerHTML = '';
-      }
+      const disp = nmDisplay(info);
+      labelEl.textContent = disp.label;
+      valueEl.textContent = disp.text || '✦';
+      detailEl.innerHTML = disp.waitCond ? '<span class="wait-cond">等待條件</span>' : '';
     });
     } finally {
       // Restore state if we swapped for viewing-old（無論上面是否拋例外都要還原）
@@ -11684,22 +11778,8 @@ async function checkAndRecordAction(actionType) {
       const nm = (typeof findNm === 'function') ? findNm(nmId) : null;
       if (!nm || !zid) return;
       const info = getNmStatus(zid, nm);
-      let cls = '', tv = '—';
-      if (info.status === 'cooldown') {
-        // v2.8.2: 有天氣的 NM，冷卻倒數算到「冷卻後第一個天氣有效時刻」
-        cls = 'cd';
-        tv = (nm.weather && info.effectiveReadyAt > info.cooldownEndsAt)
-          ? formatCooldown(info.effectiveMsRemaining)
-          : formatCooldown(info.cooldownMsRemaining);
-      } else if (info.status === 'waiting') {
-        cls = 'waiting';
-        let s = null;
-        if (nm.weather && info.weatherInfo && !info.weatherInfo.isCurrent) s = info.weatherInfo.startsIn;
-        if (nm.timeReq === '夜晚' && info.nightInfo && !info.nightInfo.isNight) s = Math.max(s || 0, info.nightInfo.secondsUntilTransition);
-        tv = (s != null) ? formatSeconds(s) : '—';
-      } else {
-        cls = 'ready'; tv = '可觸發';
-      }
+      const disp = nmDisplay(info);
+      const cls = disp.cls, tv = disp.text || '可觸發';
       if (row.getAttribute('class') !== cls) row.className = cls;
       const tcell = row.querySelector('.cc-time');
       if (tcell && tcell.textContent !== tv) tcell.textContent = tv;
@@ -13582,6 +13662,7 @@ async function checkAndRecordAction(actionType) {
         t.onclick=()=>{
           document.querySelectorAll('#trackNmTabs .sound-nm-tab').forEach(x=>x.classList.toggle('active',x===t));
           trackZoneTab=t.dataset.zone; renderTrackNmList();
+          const lb=document.getElementById('trackIslandLabel'); if(lb) lb.textContent=t.textContent+'：';
         };
       });
       document.querySelectorAll('#trackCatFilter .scf-btn').forEach(b=>{
@@ -13597,6 +13678,9 @@ async function checkAndRecordAction(actionType) {
           const prefs=getTrackPrefs();
           if(cmd==='reset'){
             setTrackPrefs({}); // 清空 → 回到預設
+          }else if(cmd==='island-on' || cmd==='island-off'){
+            NM_DATA[trackZoneTab].nms.forEach(nm=>{ prefs[nm.id] = (cmd==='island-on'); });
+            setTrackPrefs(prefs);
           }else{
             const [cat,act]=cmd.split('-');
             Object.values(NM_DATA).forEach(zd=>zd.nms.forEach(nm=>{
@@ -14155,35 +14239,19 @@ async function checkAndRecordAction(actionType) {
         const resetBtn=card.querySelector('[data-action="reset-single"]');
         if(resetBtn) resetBtn.style.display = info.lastSpawn ? '' : 'none';
         if(!labelEl||!valueEl) return;
-        if(info.status==='cooldown'){
-          labelEl.textContent='冷卻中';
-          valueEl.textContent=formatCooldown(info.cooldownMsRemaining);
-          if(detailEl) detailEl.innerHTML='';
-        } else if(info.status==='waiting'){
-          let waitSec=null;
-          if(nm.weather&&info.weatherInfo&&!info.weatherInfo.isCurrent) waitSec=info.weatherInfo.startsIn;
-          if(nm.timeReq==='夜晚'&&info.nightInfo&&!info.nightInfo.isNight) waitSec=Math.max(waitSec||0,info.nightInfo.secondsUntilTransition);
-          labelEl.textContent='等待條件';
-          valueEl.textContent=(waitSec!=null)?formatSeconds(waitSec):'—';
-          if(detailEl) detailEl.innerHTML='';
-        } else {
-          labelEl.textContent='可以觸發';
-          valueEl.textContent='✦';
-          if(detailEl) detailEl.innerHTML='';
-        }
+        const disp=nmDisplay(info);
+        labelEl.textContent=disp.label;
+        valueEl.textContent=disp.text||'✦';
+        if(detailEl) detailEl.innerHTML=disp.waitCond?'<span class="wait-cond">等待條件</span>':'';
       });
     }
     // 多島合併的緊湊表（自定義追蹤用，含島嶼欄）
     function compactTableHtmlMulti(list){
       const rows=list.map(({nm,zid})=>{
-        const info=getNmStatus(zid,nm);
-        let cls='',tv='—',sortSecs=Infinity;
-        if(info.status==='cooldown'){cls='cd';tv=formatCooldown(info.cooldownMsRemaining);sortSecs=info.cooldownMsRemaining/1000;}
-        else if(info.status==='waiting'){cls='waiting';let s=null;if(nm.weather&&info.weatherInfo&&!info.weatherInfo.isCurrent)s=info.weatherInfo.startsIn;if(nm.timeReq==='夜晚'&&info.nightInfo&&!info.nightInfo.isNight)s=Math.max(s||0,info.nightInfo.secondsUntilTransition);tv=s!=null?formatSeconds(s):'—';sortSecs=s!=null?s:0;}
-        else{cls='ready';tv='可觸發';sortSecs=0;}
-        return {nm,zid,cls,tv,sortSecs};
+        const d=nmDisplay(getNmStatus(zid,nm));
+        return {nm,zid,cls:d.cls,tv:d.text||'可觸發',sortSecs:d.sortSecs};
       });
-      rows.sort((a,b)=>{let r=sortKey==='level'?(a.nm.level-b.nm.level):(a.sortSecs-b.sortSecs);return sortDir==='asc'?r:-r;});
+      rows.sort((a,b)=>{let r=sortKey==='level'?(a.nm.level-b.nm.level):((a.sortSecs-b.sortSecs)||0);return sortDir==='asc'?r:-r;});
       const lvArrow=sortKey==='level'?(sortDir==='asc'?'▲':'▼'):'↕';
       const tmArrow=sortKey==='time'?(sortDir==='asc'?'▲':'▼'):'↕';
       const zoneShort={anemos:'常風',pagos:'恆冰',pyros:'湧火',hydatos:'豐水'};
@@ -14281,16 +14349,12 @@ async function checkAndRecordAction(actionType) {
       let list=nms.filter(nm=>isNmTracked(nm));
       // 計算每隻狀態與排序用數值
       const rows=list.map(nm=>{
-        const info=getNmStatus(zid,nm);
-        let cls='',tv='—',sortSecs=Infinity;
-        if(info.status==='cooldown'){cls='cd';tv=formatCooldown(info.cooldownMsRemaining);sortSecs=info.cooldownMsRemaining/1000;}
-        else if(info.status==='waiting'){cls='waiting';let s=null;if(nm.weather&&info.weatherInfo&&!info.weatherInfo.isCurrent)s=info.weatherInfo.startsIn;if(nm.timeReq==='夜晚'&&info.nightInfo&&!info.nightInfo.isNight)s=Math.max(s||0,info.nightInfo.secondsUntilTransition);tv=s!=null?formatSeconds(s):'—';sortSecs=s!=null?s:0;}
-        else {cls='ready';tv='可觸發';sortSecs=0;}
-        return {nm,info,cls,tv,sortSecs};
+        const d=nmDisplay(getNmStatus(zid,nm));
+        return {nm,cls:d.cls,tv:d.text||'可觸發',sortSecs:d.sortSecs};
       });
       // 排序
       rows.sort((a,b)=>{
-        let r = sortKey==='level' ? (a.nm.level-b.nm.level) : (a.sortSecs-b.sortSecs);
+        let r = sortKey==='level' ? (a.nm.level-b.nm.level) : ((a.sortSecs-b.sortSecs)||0);
         return sortDir==='asc'? r : -r;
       });
       const lvArrow = sortKey==='level' ? (sortDir==='asc'?'▲':'▼') : '↕';
@@ -14563,6 +14627,7 @@ async function checkAndRecordAction(actionType) {
         });
         arr.sort((a,b)=> a.ts - b.ts);
         chatCache = arr;
+        try { handleChatForSound(arr, chatMyUid(), chatOpen && document.hasFocus()); } catch(e){ console.warn('[chat] sound', e); }
         renderChat();
         updateChatUnread();
         pruneChatExpired();
