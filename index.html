@@ -3740,14 +3740,20 @@ const WX_ICON = {
   .nm-table-c tbody tr:hover td{filter:brightness(1.12);}
   .nm-table-c .cc-lv{font-family:var(--font-mono);color:var(--gold-bright);width:54px;font-size:14px;font-weight:700;}
   .nm-table-c .cc-nm b{color:var(--ink-bright);font-size:16px;}
-  .nm-table-c .cc-nm .nk{color:var(--gold);font-size:13px;margin-left:6px;}
+  .nm-table-c .cc-nm .nk{display:inline-block;color:var(--gold);font-size:13px;margin-left:6px;}
   .nm-table-c .cc-mob{color:var(--ink,#dcd3bd);}
-  .nm-table-c .cc-time{font-family:var(--font-mono);font-weight:700;font-size:17px;}
+  .nm-table-c .cc-time{white-space:nowrap;font-family:var(--font-mono);font-weight:700;font-size:17px;}
   .nm-table-c tr.cd .cc-time{color:#ff8a72;}
   .nm-table-c tr.waiting .cc-time{color:#ffce6a;}
   .nm-table-c tr.ready .cc-time{color:#7fe89d;}
+  .nm-table-c .cc-pic{width:80px;padding:4px 0 4px 10px;}
+  .cc-pic img,.cc-pic .nm-mascot{display:block;width:80px;height:45px;object-fit:cover;}
+  .nm-banner .nm-mascot{display:block;height:100%;margin:0 auto;}
+  .nm-confirm-img-slot .nm-mascot{display:block;width:100%;height:100%;}
+  .cc-kill{background:rgba(168,58,58,0.35);border:1px solid rgba(217,83,79,0.7);color:#f5c6bd;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font-cjk);margin-right:6px;}
+  .cc-kill:hover{background:rgba(168,58,58,0.6);}
   .nm-table-c .cc-cond{display:flex;align-items:center;gap:8px;}
-  .nm-table-c .cc-wx{display:inline-flex;align-items:center;gap:5px;color:var(--ink-bright);font-weight:600;}
+  .nm-table-c .cc-wx{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;color:var(--ink-bright);font-weight:600;}
   .nm-table-c .cc-wx img{width:22px;height:22px;vertical-align:middle;}
   .cc-report{background:var(--gold-deep);color:#fff;border:none;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font-cjk);}
   .cc-report:hover{filter:brightness(1.15);}
@@ -3758,7 +3764,7 @@ const WX_ICON = {
   .cc-fix{background:var(--bg-deep);border:1px solid var(--border-light);color:var(--ink-dim,#a8a48c);padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-cjk);margin-left:5px;}
   .cc-fix:hover{border-color:var(--gold);color:var(--gold-bright);}
   .cc-last{color:var(--ink-faded);font-size:13px;}
-  .cc-zone{color:var(--gold);font-size:13px;font-weight:600;}
+  .cc-zone{white-space:nowrap;color:var(--gold);font-size:13px;font-weight:600;}
   .zone-tab-custom .zh{color:var(--gold-bright);}
   .cc-map{background:var(--bg-deep);border:1px solid var(--border-light);color:var(--ink-dim,#a8a48c);padding:6px 9px;font-size:14px;cursor:pointer;}
   .cc-map:hover{border-color:var(--el-ice);color:var(--el-ice);}
@@ -3766,6 +3772,30 @@ const WX_ICON = {
   .cc-sortable:hover{color:var(--gold-bright);}
   .cc-th-in{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
   .cc-arrow{color:var(--gold);font-size:11px;}
+  /* 窄螢幕：緊湊表改為一列一張小卡 */
+  @media (max-width: 860px){
+    .nm-table-c,.nm-table-c thead,.nm-table-c tbody{display:block;}
+    .nm-table-c thead tr{display:flex;}
+    .nm-table-c thead th:not(.cc-sortable){display:none;}
+    .nm-table-c tbody tr{display:grid;grid-template-columns:80px minmax(0,1fr) auto;grid-template-areas:"pic nm time" "pic mob map" "cond cond last" "act act act";gap:6px 10px;align-items:center;margin-bottom:8px;padding:10px;border:1px solid var(--border);border-left-width:4px;border-radius:4px;}
+    .nm-table-c tbody tr td{display:block;width:auto;padding:0;background:none !important;border:none !important;box-shadow:none !important;}
+    .nm-table-c tbody tr.cd{background:rgba(232,105,74,0.16);border-color:rgba(232,105,74,0.4);border-left-color:var(--cooldown);}
+    .nm-table-c tbody tr.waiting{background:rgba(232,184,74,0.15);border-color:rgba(232,184,74,0.4);border-left-color:var(--waiting);}
+    .nm-table-c tbody tr.ready{background:rgba(95,214,131,0.18);border-color:rgba(95,214,131,0.45);border-left-color:var(--ready);}
+    .nm-table-c tbody .cc-pic{grid-area:pic;width:auto;padding:0;}
+    .nm-table-c tbody .cc-lv,.nm-table-c tbody .cc-zone{grid-area:pic;z-index:1;justify-self:start;width:auto;padding:1px 5px;font-size:11px;background:rgba(10,14,26,0.82) !important;}
+    .nm-table-c tbody .cc-lv{align-self:end;}
+    .nm-table-c tbody .cc-zone{align-self:start;}
+    .nm-table-c tbody .cc-nm{grid-area:nm;}
+    .nm-table-c tbody .cc-time{grid-area:time;text-align:right;}
+    .nm-table-c tbody .cc-mob{grid-area:mob;font-size:13px;}
+    .nm-table-c tbody .cc-mapcell{grid-area:map;text-align:right;}
+    .nm-table-c tbody .cc-condcell{grid-area:cond;}
+    .nm-table-c tbody .cc-last{grid-area:last;text-align:right;}
+    .nm-table-c tbody .cc-last::before{content:'上次回報 ';}
+    .nm-table-c tbody .cc-act{grid-area:act;display:flex;gap:6px;}
+    .nm-table-c tbody .cc-act button{flex:1;margin:0;min-height:40px;}
+  }
 </style>
 </head>
 <body>
@@ -3885,6 +3915,7 @@ const WX_ICON = {
       本網站為非官方愛好者工具，與 SQUARE ENIX 無關。
     </div>
     <div class="site-contact">
+      一般 NM 圖片出處 <a href="https://x.com/Jelklude" target="_blank" rel="noopener" style="color:inherit;">JEL❖Aegis（@Jelklude）</a><br>
       信箱：cheese60410@gmail.com　·　Discord：cookie_box　·　FFXIV：波波露@巴哈姆特
     </div>
     <span class="ornament">❦</span>
@@ -4346,15 +4377,17 @@ const WX_ICON = {
       <hr style="border:none;border-top:1px dashed var(--border);margin:12px 0;">
       <div class="settings-subtitle" style="font-size:11px;">⚔ NM 出現</div>
       <label class="sound-row">
+        <span class="sound-label">八寶、島主音效</span>
+        <div style="display:flex; gap:6px; flex:1; justify-content:flex-end; align-items:center;">
+          <select id="soundEffectSelect" class="sound-select" aria-label="八寶、島主音效"></select>
+          <button class="modal-btn small" type="button" id="soundTestBtn" title="試聽八寶、島主音效">▶</button>
+        </div>
+      </label>
+      <label class="sound-row">
         <span class="sound-label">一般 NM 音效</span>
         <div style="display:flex; gap:6px; flex:1; justify-content:flex-end; align-items:center;">
-          <select id="soundEffectSelect" class="sound-select">
-            <option value="duduDu">嘟嘟嘟（預設）</option>
-            <option value="quack">呱呱</option>
-            <option value="custom1">自訂音效 1</option>
-            <option value="custom2">自訂音效 2</option>
-          </select>
-          <button class="modal-btn small" id="soundTestBtn" title="測試一般 NM 音效">🔔 測試</button>
+          <select id="soundOtherEffect" class="sound-select" aria-label="一般 NM 音效"></select>
+          <button class="modal-btn small" type="button" id="soundOtherTestBtn" title="試聽一般 NM 音效">▶</button>
         </div>
       </label>
       <hr style="border:none;border-top:1px dashed var(--border);margin:12px 0;">
@@ -4486,7 +4519,7 @@ const WX_ICON = {
     <!-- 自定義追蹤分頁 -->
     <div class="settings-pane" data-pane="track" style="display:none;">
       <div class="sound-settings-section">
-        <div class="settings-subtitle">追蹤的 NM（勾選才會顯示）</div>
+        <div class="settings-subtitle">「自定義追蹤」分頁要顯示的 NM</div>
         <div class="track-quick">
           <span class="track-quick-label">四島：</span>
           <button class="modal-btn small" data-track-bulk="bao-on">八寶全開</button>
@@ -4513,7 +4546,7 @@ const WX_ICON = {
           <button class="scf-btn" data-cat="other">其它</button>
         </div>
         <div id="trackNmList"></div>
-        <div class="track-note">💡「其它」分類的 NM 只會在<b>緊湊模式</b>或<b>自定義追蹤</b>分頁顯示。</div>
+        <div class="track-note">💡勾選的 NM 會顯示在「自定義追蹤」分頁，島嶼分頁不受影響。</div>
       </div>
     </div>
 
@@ -4556,6 +4589,14 @@ const WX_ICON = {
     <div class="settings-pane" data-pane="other" style="display:none;">
       <div class="sound-settings-section">
         <div class="settings-subtitle">其它設定</div>
+        <label class="sound-row">
+          <span class="sound-label">「進行中」顯示一般 NM</span>
+          <label class="switch">
+            <input type="checkbox" id="otherNmShowToggle">
+            <span class="slider"></span>
+          </label>
+        </label>
+        <div class="ba-set-note" style="margin:2px 0 10px;">預設關閉。開啟後，四座島的一般 NM 出現時會列在「進行中」，可以調整開打時間與回報死亡。開打 10 分鐘後沒有人回報死亡，系統會自動移除。</div>
         <label class="sound-row">
           <span class="sound-label">回報二段確認</span>
           <label class="switch">
@@ -5316,7 +5357,7 @@ const SKILLS = {
   'use strict';
 
   const ADMIN_UID = '371526999078076426';
-  const BA_LIFETIME_MS = 15 * 60 * 1000;      // 水母/服務台存活 15 分鐘
+  const BA_LIFETIME_MS = 15 * 60 * 1000;      // 水母存活 15 分鐘
   const BA_NATURAL_MS  = 15 * 60 * 1000;      // 沒設開打時間 → 出現後 15 分自動判定死亡
   const BA_DEATH_AFTER_PULL_MS = 5 * 60 * 1000; // v2.8.4：有設開打時間 → 開打後 5 分自動判定死亡
   const TELEPORT_MS    = 10 * 60 * 1000;      // 傳送準備倒數 10 分鐘
@@ -5326,7 +5367,6 @@ const SKILLS = {
   const REFRESH_AFTER_EMPTY_MS     = 20 * 60 * 1000; // 塔內淨空 +20 分
   const REFRESH_AFTER_NATURAL_MS   = 20 * 60 * 1000; // 自然消失 +20 分
   const REFRESH_AFTER_KILL_MS      = 30 * 60 * 1000; // 擊殺 +30 分
-  const DESK_PULL_SECONDS = 1500;             // 服務台預設開打 = 立即(顯示15:00存活)
 
   // ET↔TST 換算：ET 1 小時 = TST 175 秒，比例 3600:175
   // getEorzeaNow() 回傳「ET 毫秒戳」
@@ -5587,8 +5627,9 @@ const SKILLS = {
     const emptySince = towerEmptySince();
     if (emptySince && emptySince >= floor) candidates.push(emptySince + REFRESH_AFTER_EMPTY_MS);
     // 3+4) 上次水母 & 服務台 自然消失 +15 / 擊殺 +15（須晚於新島）
-    const deskKillObj = (baState.desk && typeof baState.desk.killedAt==='number') ? baState.desk
-                      : (baState.desk && baState.desk.lastKill && typeof baState.desk.lastKill.killedAt==='number') ? baState.desk.lastKill : null;
+    const desk = deskView();
+    const deskKillObj = (desk && typeof desk.killedAt==='number') ? desk
+                      : (desk && desk.lastKill && typeof desk.lastKill.killedAt==='number') ? desk.lastKill : null;
     [baState.jellyfish, deskKillObj].forEach(o=>{
       if (o && typeof o.killedAt === 'number' && o.killedAt >= floor) {
         candidates.push(o.killedAt + (o.isNatural ? REFRESH_AFTER_NATURAL_MS : REFRESH_AFTER_KILL_MS));
@@ -5855,11 +5896,12 @@ const SKILLS = {
     renderAll();
   }
   async function deskKill(){
-    const d = baState.desk;
+    const d = deskView();
     if (!d || d.status!=='active' || !d.spawnedAt || d.killedAt) return;
     if (!(await guard('ba_desk_kill'))) return;
     const now = Date.now();
     await baUpdate({
+      'desk/status':'active', 'desk/spawnedAt':d.spawnedAt,
       'desk/killedAt':now, 'desk/killedBy':myName(), 'desk/isNatural':false,
       'desk/carriers':null,   // 結束清空文理攜帶紀錄
       'desk/lastKill': { killedAt:now, killedBy:myName(), isNatural:false, announcedBy:d.announcedBy||null, announcedByAvatar:d.announcedByAvatar||null },
@@ -5909,14 +5951,26 @@ const SKILLS = {
     if (typeof logUserAction === 'function') logUserAction('ba_jelly_carry', { kind });
     renderAll();
   }
+  // 服務台目前應顯示的狀態。開打時間以設定的踩塔時間為準，開打 5 分鐘後視為結束；
+  // 沒有登入者在線、資料庫還沒更新時，畫面也會照時間切換。
+  function deskView(){
+    const d = baState.desk;
+    if (!d || d.killedAt) return d;
+    const now = Date.now();
+    const start = d.status==='active' ? d.spawnedAt : (d.status==='announced' && d.etPullTargetMs <= now ? d.etPullTargetMs : null);
+    if (!start) return d;
+    const endAt = start + BA_DEATH_AFTER_PULL_MS;
+    if (now <= endAt) return { ...d, status:'active', spawnedAt:start };
+    return { status:'idle', lastKill:{ killedAt:endAt, killedBy:null, isNatural:true, announcedBy:d.announcedBy||null, announcedByAvatar:d.announcedByAvatar||null } };
+  }
   // 服務台 踩塔倒數結束 → 戰鬥中
   function deskAutoActivate(){
     const d = baState.desk;
     if (!d || d.status!=='announced' || !d.etPullTargetMs) return;
-    // 到達踩塔目標時間 → 戰鬥中。spawnedAt 一律設為「實際觸發的當下」（Date.now()），
-    // 不用 etPullTargetMs（其為換算值、可能有浮點/時鐘漂移），以杜絕存活顯示超過 15:00（如 15:15）。
+    if (!window.__DEMO__ && !(typeof isLoggedIn==='function' && isLoggedIn())) return; // 未登入沒有寫入權限
+    // 開打時間記為設定的踩塔時間，不受當時有沒有人開著網頁影響
     if (Date.now() >= d.etPullTargetMs) {
-      baUpdate({ 'desk/status':'active', 'desk/spawnedAt': Date.now() });
+      baUpdate({ 'desk/status':'active', 'desk/spawnedAt': Math.round(d.etPullTargetMs) });
     }
   }
 
@@ -6295,7 +6349,7 @@ const SKILLS = {
   }
 
   function renderDeskCard(){
-    const d = baState.desk;
+    const d = deskView();
     const now = Date.now();
     const status = d ? d.status : 'idle';
     let statusHtml = '', btns = '';
@@ -6333,8 +6387,7 @@ const SKILLS = {
       const alive = d.spawnedAt && !d.killedAt;
       if (alive) {
         breathing = true;
-        const left = BA_LIFETIME_MS - (now - d.spawnedAt);
-        statusHtml = `<div class="ba-card-status"><span class="hot">● 戰鬥中</span> · 存活倒數 <span class="countdown" data-ba-cd="desk-life">${fmtMS(left)}</span></div>`;
+        statusHtml = `<div class="ba-card-status"><span class="hot">● 戰鬥中</span> · 已開打 <span class="countdown" data-ba-since="${d.spawnedAt}">${fmtMS(now-d.spawnedAt)}</span></div>`;
         statusHtml += carryBtnsHtml(d);
         btns = `<button class="ba-act-btn danger" data-ba="desk-kill">死亡回報</button>`;
       } else {
@@ -6522,7 +6575,7 @@ const SKILLS = {
     const ae = document.activeElement;
     if (ae && (ae.id==='baDeskEtTop' || ae.id==='baJellyPullTop')) return;
     // 簽章：BA 列的「結構性」狀態（不含每秒變動的倒數），相同就不重建 → 呼吸燈不中斷
-    const j0 = baState.jellyfish, d0 = baState.desk;
+    const j0 = baState.jellyfish, d0 = deskView();
     const sig = JSON.stringify({
       jShow: baShowEnabled('jelly'), dShow: baShowEnabled('desk'),
       jAlive: !!(j0 && j0.spawnedAt && !j0.killedAt && j0.inActiveEvent),
@@ -6573,13 +6626,12 @@ const SKILLS = {
       </div>`);
     }
     // ── 服務台 ── 顯示開關控制
-    const d = baState.desk;
+    const d = deskView();
     if (baShowEnabled('desk') && d && d.status==='active' && d.spawnedAt && !d.killedAt) {
-      const left = BA_LIFETIME_MS - (now - d.spawnedAt);
       rows.push(`<div class="active-event-card ba-injected" data-ba-row="desk" style="border-left:3px solid #d9534f;">
         <div class="ae-r1">
           <span class="ae-name">兵武塔調查支援<span class="ae-nick" style="color:#c9a3ff;">· 兵武塔 BA · 服務台</span></span>
-          <span class="ae-countdown"><span class="hot">● 戰鬥中</span> 剩 <span data-ba-active="${d.spawnedAt}">${fmtMS(left)}</span></span>
+          <span class="ae-countdown"><span class="hot">● 戰鬥中</span> 已開打 <span data-ba-since="${d.spawnedAt}">${fmtMS(now-d.spawnedAt)}</span></span>
         </div>
         ${carryBtnsHtml(d)}
         <div class="ae-r2">
@@ -7193,6 +7245,7 @@ const SKILLS = {
 
   // ════════ tick：每秒更新倒數（不重建 DOM）════════
   let _lastTowerCd = false;
+  let _deskViewKey = '';
   function tick(){
     const now = Date.now();
     // 服務台 踩塔倒數結束 → 戰鬥中
@@ -7205,7 +7258,6 @@ const SKILLS = {
       if (type==='jelly') { const j=baState.jellyfish; if(j&&j.spawnedAt&&!j.killedAt) el.textContent=fmtMS(BA_LIFETIME_MS-(now-j.spawnedAt)); }
       else if (type==='jelly-pull') { const j=baState.jellyfish; if(j&&j.pullTargetMs){ const r=j.pullTargetMs-now; if(r>0) el.textContent=fmtMS(r); else renderAll(); } }
       else if (type==='jelly-since-pull') { const j=baState.jellyfish; if(j&&j.pullTargetMs){ el.textContent=fmtMS(now-j.pullTargetMs); } }
-      else if (type==='desk-life') { const d=baState.desk; if(d&&d.spawnedAt&&!d.killedAt) el.textContent=fmtMS(BA_LIFETIME_MS-(now-d.spawnedAt)); }
       else if (type==='desk-et') { const d=baState.desk; if(d&&d.etPullTargetMs){ el.textContent=fmtMS(d.etPullTargetMs-now); } }
     });
     // 塔內 30 秒回報冷卻：每秒更新按鈕 disabled 狀態（不必操作即自動解鎖）
@@ -7233,6 +7285,10 @@ const SKILLS = {
       const sp=parseInt(el.dataset.baActive,10);
       el.textContent=fmtMS(BA_LIFETIME_MS-(now-sp));
     });
+    // 服務台：開打後計時
+    document.querySelectorAll('[data-ba-since]').forEach(el=>{ el.textContent=fmtMS(now-parseInt(el.dataset.baSince,10)); });
+    // 服務台：狀態依時間切換時重畫
+    { const v=deskView(); const k=v?`${v.status}|${v.spawnedAt||''}`:''; if(k!==_deskViewKey){ _deskViewKey=k; renderAll(); } }
     // 置頂注入列：服務台踩塔倒數
     document.querySelectorAll('[data-ba-desk-et]').forEach(el=>{
       const t=parseInt(el.dataset.baDeskEt,10); if(t) el.textContent='踩塔倒數 '+fmtMS(t-now);
@@ -8598,7 +8654,8 @@ async function processAuthCallback() {
     resetEnabled: true, // 新島重置提示音總開關，預設開
     resetZones: { anemos: true, pagos: true, pyros: true, hydatos: true }, // v2.8.5：四島各自開關，預設全開
     // 各情境的音效：SYNTH_SOUNDS 的 key | 'quack' | 'custom1' ~ 'custom3'
-    effectGeneral: 'duduDu',  // 一般 NM
+    effectGeneral: 'duduDu',  // 八寶、島主
+    effectOther: 'duduDu',    // 一般 NM；舊設定沒有這欄時沿用 effectGeneral
     effectJelly: 'duduDu',    // 水母
     effectDesk: 'duduDu',     // 服務台
     effectReset: 'duduDu',    // 新島重置
@@ -8618,6 +8675,10 @@ async function processAuthCallback() {
     const oldEffect = (typeof v.effect === 'string') ? v.effect : 'duduDu';
     // 舊版只有單一 custom → 視為 custom1
     const oldCustomToSlot = (e)=> e === 'custom' ? 'custom1' : e;
+    // 已移除的音效改用該情境的預設音
+    const fx = (e, def = 'duduDu')=> (typeof e === 'string' && isKnownEffect(e)) ? e : def;
+    const general = fx(typeof v.effectGeneral === 'string' ? v.effectGeneral : oldCustomToSlot(oldEffect));
+    const resetEffects = (v.resetEffects && typeof v.resetEffects === 'object') ? v.resetEffects : {};
     return {
       enabled: v.enabled !== undefined ? !!v.enabled : true,
       volume: typeof v.volume === 'number' ? v.volume : 50,
@@ -8625,18 +8686,19 @@ async function processAuthCallback() {
       baShow: (v.baShow && typeof v.baShow === 'object') ? v.baShow : {},
       resetEnabled: v.resetEnabled !== undefined ? !!v.resetEnabled : true,
       resetZones: (function(rz){ rz = (rz && typeof rz === 'object') ? rz : {}; return { anemos: rz.anemos !== false, pagos: rz.pagos !== false, pyros: rz.pyros !== false, hydatos: rz.hydatos !== false }; })(v.resetZones),
-      effectGeneral: typeof v.effectGeneral === 'string' ? v.effectGeneral : oldCustomToSlot(oldEffect),
-      effectJelly: typeof v.effectJelly === 'string' ? v.effectJelly : 'duduDu',
-      effectDesk: typeof v.effectDesk === 'string' ? v.effectDesk : 'duduDu',
-      effectReset: typeof v.effectReset === 'string' ? v.effectReset : 'duduDu',
+      effectGeneral: general,
+      effectOther: fx(v.effectOther, general),
+      effectJelly: fx(v.effectJelly),
+      effectDesk: fx(v.effectDesk),
+      effectReset: fx(v.effectReset),
       custom1Url: typeof v.custom1Url === 'string' ? v.custom1Url : (typeof v.customUrl === 'string' ? v.customUrl : null),
       custom1Name: typeof v.custom1Name === 'string' ? v.custom1Name : (typeof v.customName === 'string' ? v.customName : null),
       custom2Url: typeof v.custom2Url === 'string' ? v.custom2Url : null,
       custom2Name: typeof v.custom2Name === 'string' ? v.custom2Name : null,
       custom3Url: typeof v.custom3Url === 'string' ? v.custom3Url : null,
       custom3Name: typeof v.custom3Name === 'string' ? v.custom3Name : null,
-      resetEffects: (v.resetEffects && typeof v.resetEffects === 'object') ? v.resetEffects : {},
-      effectChat: typeof v.effectChat === 'string' ? v.effectChat : 'bubble',
+      resetEffects: Object.fromEntries(Object.entries(resetEffects).map(([z, e]) => [z, fx(e)])),
+      effectChat: fx(v.effectChat, 'bubble'),
       chatEnabled: v.chatEnabled !== false,
       // 保留舊欄位相容（不再使用，但避免覆寫遺失）
       effect: oldEffect, customUrl: (typeof v.customUrl==='string'?v.customUrl:null), customName: (typeof v.customName==='string'?v.customName:null),
@@ -8651,6 +8713,7 @@ async function processAuthCallback() {
       resetEnabled: !!soundPrefs.resetEnabled,
       resetZones: soundPrefs.resetZones || { anemos: true, pagos: true, pyros: true, hydatos: true },
       effectGeneral: soundPrefs.effectGeneral || 'duduDu',
+      effectOther: soundPrefs.effectOther || 'duduDu',
       effectJelly: soundPrefs.effectJelly || 'duduDu',
       effectDesk: soundPrefs.effectDesk || 'duduDu',
       effectReset: soundPrefs.effectReset || 'duduDu',
@@ -8751,20 +8814,34 @@ async function processAuthCallback() {
   // 內建合成音效。notes 每項為 [頻率Hz, 開始秒, 長度秒, 結束頻率Hz(選填，用於滑音)]
   const SYNTH_SOUNDS = {
     duduDu:   { label: '嘟嘟嘟', type: 'triangle', peak: 0.85, notes: [[784, 0, 0.14], [988, 0.16, 0.14], [1175, 0.32, 0.32]] },
-    dingDong: { label: '叮咚',   type: 'sine',     peak: 0.85, notes: [[1047, 0, 0.45], [784, 0.35, 0.8]] },
-    chime:    { label: '風鈴',   type: 'sine',     peak: 0.5,  notes: [[2093, 0, 0.5], [1760, 0.09, 0.5], [2637, 0.2, 0.6], [2349, 0.34, 0.9]] },
-    harp:     { label: '豎琴',   type: 'triangle', peak: 0.6,  notes: [[523, 0, 0.5], [622, 0.08, 0.5], [784, 0.16, 0.5], [932, 0.24, 0.5], [1245, 0.32, 0.9]] },
-    horn:     { label: '號角',   type: 'sawtooth', peak: 0.35, notes: [[294, 0, 0.35], [440, 0.3, 0.9]] },
-    alarm:    { label: '警報',   type: 'square',   peak: 0.3,  notes: [[880, 0, 0.18], [659, 0.2, 0.18], [880, 0.4, 0.18], [659, 0.6, 0.18]] },
-    drum:     { label: '鼓聲',   type: 'sine',     peak: 1,    notes: [[210, 0, 0.25, 70], [210, 0.22, 0.25, 70], [260, 0.48, 0.45, 80]] },
-    bubble:   { label: '啵啵',   type: 'sine',     peak: 0.8,  notes: [[420, 0, 0.12, 900], [560, 0.14, 0.14, 1200]] },
+    dingDong: { label: '叮咚',   type: 'sine',     peak: 1.6,  soft: true, notes: [[1047, 0, 0.45], [784, 0.35, 0.8]] },
+    chime:    { label: '風鈴',   type: 'sine',     peak: 1,    soft: true, notes: [[2093, 0, 0.5], [1760, 0.09, 0.5], [2637, 0.2, 0.6], [2349, 0.34, 0.9]] },
+    harp:     { label: '豎琴',   type: 'triangle', peak: 1.2,  soft: true, notes: [[523, 0, 0.5], [622, 0.08, 0.5], [784, 0.16, 0.5], [932, 0.24, 0.5], [1245, 0.32, 0.9]] },
+    alarm:    { label: '警報',   type: 'square',   peak: 0.55, soft: true, notes: [[880, 0, 0.18], [659, 0.2, 0.18], [880, 0.4, 0.18], [659, 0.6, 0.18]] },
+    bubble:   { label: '啵啵',   type: 'sine',     peak: 1.5,  soft: true, notes: [[420, 0, 0.12, 900], [560, 0.14, 0.14, 1200]] },
   };
   const CUSTOM_SLOTS = ['custom1', 'custom2', 'custom3'];
+  const isKnownEffect = (id) => id in SYNTH_SOUNDS || id in BUILT_IN_SOUNDS || CUSTOM_SLOTS.includes(id);
+  // 軟限幅：0.7 以下原樣輸出，超過的部分平滑壓到 1 以內，調大音量也不會爆音
+  function softLimiter(ctx) {
+    const pre = ctx.createGain();
+    const shaper = ctx.createWaveShaper();
+    const curve = new Float32Array(4097);
+    for (let i = 0; i < curve.length; i++) {
+      const v = (i / 2048 - 1) * 4, a = Math.abs(v);
+      curve[i] = a <= 0.7 ? v : Math.sign(v) * (0.7 + 0.3 * Math.tanh((a - 0.7) / 0.3));
+    }
+    shaper.curve = curve;
+    pre.gain.value = 0.25; // 曲線的輸入範圍是 ±4
+    pre.connect(shaper).connect(ctx.destination);
+    return pre;
+  }
   function playSynth(id, volScale) {
     const ctx = getAudioCtx();
     if (!ctx) return;
     const def = SYNTH_SOUNDS[id] || SYNTH_SOUNDS.duduDu;
     const now = ctx.currentTime;
+    const out = def.soft ? softLimiter(ctx) : ctx.destination;
     def.notes.forEach(([freq, at, dur, freqEnd]) => {
       const start = now + at;
       const osc = ctx.createOscillator();
@@ -8775,7 +8852,7 @@ async function processAuthCallback() {
       gain.gain.setValueAtTime(0, start);
       gain.gain.linearRampToValueAtTime(def.peak * volScale, start + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-      osc.connect(gain).connect(ctx.destination);
+      osc.connect(gain).connect(out);
       osc.start(start);
       osc.stop(start + dur + 0.05);
     });
@@ -8798,6 +8875,7 @@ async function processAuthCallback() {
     if (scenario === 'jelly') return soundPrefs.effectJelly || 'duduDu';
     if (scenario === 'desk') return soundPrefs.effectDesk || 'duduDu';
     if (scenario === 'chat') return soundPrefs.effectChat || 'bubble';
+    if (scenario === 'other') return soundPrefs.effectOther || 'duduDu';
     if (scenario === 'reset') return (zone && (soundPrefs.resetEffects || {})[zone]) || soundPrefs.effectReset || 'duduDu';
     return soundPrefs.effectGeneral || soundPrefs.effect || 'duduDu';
   }
@@ -8806,7 +8884,7 @@ async function processAuthCallback() {
     return { url: soundPrefs[which + 'Url'], name: soundPrefs[which + 'Name'] };
   }
 
-  // Main play function — scenario: 'general' | 'jelly' | 'desk' | 'reset' | 'chat'
+  // Main play function — scenario: 'general' | 'other' | 'jelly' | 'desk' | 'reset' | 'chat'
   async function playAlertSound(scenario, zone) {
     const ctx = getAudioCtx();
     if (!ctx) return;
@@ -8943,7 +9021,7 @@ async function processAuthCallback() {
       if (!soundPlayedOtherKeys.has(k)) {
         soundPlayedOtherKeys.add(k);
         const nm = (typeof findNm === 'function') ? findNm(nmId) : null;
-        if (nm && (nm.category || 'bao') === 'other' && isSoundEnabledForNm(nmId)) playAlertSound('general');
+        if (nm && (nm.category || 'bao') === 'other' && isSoundEnabledForNm(nmId)) playAlertSound('other');
       }
     });
     if (soundPlayedOtherKeys.size > 600) {
@@ -9070,6 +9148,7 @@ async function processAuthCallback() {
     const fillSel = (el, val, extra)=>{ if(!el) return; el.innerHTML=(extra||'')+optsHtml; el.value=val; if(el.selectedIndex<0) el.selectedIndex=0; };
     const setSel = (id, val)=> fillSel(document.getElementById(id), val || 'duduDu');
     setSel('soundEffectSelect', soundPrefs.effectGeneral);
+    setSel('soundOtherEffect', soundPrefs.effectOther);
     setSel('soundResetEffect', soundPrefs.effectReset);
     setSel('soundChatEffect', soundPrefs.effectChat);
     setSel('baJellyEffect', soundPrefs.effectJelly);
@@ -9123,6 +9202,7 @@ async function processAuthCallback() {
     setChk('baToggleDeskSound', per['ba_desk']===true);
     setChk('baToggleJellyShow', baShow.jelly===true);
     setChk('baToggleDeskShow', baShow.desk===true);
+    setChk('otherNmShowToggle', baShow.other===true);
   }
   const BA_SOUND_ENTRIES = [
     { id:'ba_jellyfish', level:60, name:'未確認飛行物體', nickname:'水母' },
@@ -9257,6 +9337,11 @@ async function processAuthCallback() {
         playAlertSound('reset', btn.dataset.resetTest);
       });
     });
+    const otherTestBtn = document.getElementById('soundOtherTestBtn');
+    if (otherTestBtn) otherTestBtn.addEventListener('click', async () => {
+      const ctx = getAudioCtx(); if (ctx && ctx.state === 'suspended') await ctx.resume();
+      playAlertSound('other');
+    });
     // 聊天室提示音
     const chatToggle = document.getElementById('soundChatToggle');
     if (chatToggle) chatToggle.addEventListener('change', () => { soundPrefs.chatEnabled = chatToggle.checked; saveSoundPrefs(); });
@@ -9272,6 +9357,7 @@ async function processAuthCallback() {
     baToggle('baToggleDeskSound', v=>{ if(!soundPrefs.perNm) soundPrefs.perNm={}; soundPrefs.perNm['ba_desk']=v; });
     baToggle('baToggleJellyShow', v=>{ if(!soundPrefs.baShow) soundPrefs.baShow={}; soundPrefs.baShow.jelly=v; });
     baToggle('baToggleDeskShow', v=>{ if(!soundPrefs.baShow) soundPrefs.baShow={}; soundPrefs.baShow.desk=v; });
+    baToggle('otherNmShowToggle', v=>{ soundPrefs.baShow={ ...(soundPrefs.baShow||{}), other:v }; updateActivePanel(); });
 
     if (volumeSlider) {
       volumeSlider.addEventListener('input', () => {
@@ -9328,6 +9414,7 @@ async function processAuthCallback() {
     // 三情境音效下拉
     const wireEffect = (id, key)=>{ const el=document.getElementById(id); if(el) el.addEventListener('change', ()=>{ soundPrefs[key]=el.value; saveSoundPrefs(); }); };
     wireEffect('soundEffectSelect', 'effectGeneral');
+    wireEffect('soundOtherEffect', 'effectOther');
     wireEffect('soundResetEffect', 'effectReset');
     wireEffect('soundChatEffect', 'effectChat');
     wireEffect('baJellyEffect', 'effectJelly');
@@ -9479,7 +9566,7 @@ async function processAuthCallback() {
       const oldUrl = customSlot(slot).url;
       soundPrefs[slot + 'Url'] = null; soundPrefs[slot + 'Name'] = null;
       // 任何情境若正用此槽 → 改回預設
-      ['effectGeneral','effectJelly','effectDesk','effectReset'].forEach(k=>{ if(soundPrefs[k]===slot) soundPrefs[k]='duduDu'; });
+      ['effectGeneral','effectOther','effectJelly','effectDesk','effectReset'].forEach(k=>{ if(soundPrefs[k]===slot) soundPrefs[k]='duduDu'; });
       if (soundPrefs.effectChat === slot) soundPrefs.effectChat = 'bubble';
       soundPrefs.resetEffects = Object.fromEntries(Object.entries(soundPrefs.resetEffects || {}).filter(([, e]) => e !== slot));
       if (oldUrl) delete soundBuffers['custom_'+oldUrl];
@@ -10850,9 +10937,11 @@ async function checkAndRecordAction(actionType) {
           oldIsland: data.oldIsland || {},
           newIslandMark: data.newIslandMark || {},
           otherReporters: data.otherReporters || {},
+          otherReportersPrev: data.otherReportersPrev || {},
+          otherEvents: data.otherEvents || {},
         };
       } else {
-        state = { spawns: {}, instanceResets: {}, activeEvents: {}, history: {}, oldIsland: {}, newIslandMark: {}, otherReporters: {} };
+        state = { spawns: {}, instanceResets: {}, activeEvents: {}, history: {}, oldIsland: {}, newIslandMark: {}, otherReporters: {}, otherReportersPrev: {}, otherEvents: {} };
       }
       firstSnapshotReceived = true;
       setSyncStatus('ok', '已同步');
@@ -11109,7 +11198,18 @@ async function checkAndRecordAction(actionType) {
     container.appendChild(custom);
   }
 
+  // 還沒有圖片的一般 NM，改用小怪獸圖案（顏色依島嶼）
+  const NM_NO_PIC = new Set(['o_anemos_3_5872', 'o_anemos_4_6031', 'o_anemos_7_2923', 'o_anemos_12_7277', 'o_anemos_16_5231', 'o_pagos_21_8448', 'o_pagos_22_5316', 'o_pagos_23_7297', 'o_pagos_24_9984', 'o_pagos_25_175', 'o_pagos_26_8076', 'o_pagos_27_5784', 'o_pagos_30_3536', 'o_pyros_41_2613', 'o_pyros_43_853', 'o_hydatos_57_4205']);
+  const MASCOT_COLOR = { anemos: '#8fc8a3', pagos: '#8ec5e8', pyros: '#e8825a', hydatos: '#6d92d4' };
+  function mascotSvg(nmId) {
+    const c = MASCOT_COLOR[findZoneOfNm(nmId)] || '#8fc8a3';
+    return `<svg class="nm-mascot" viewBox="0 0 200 200" aria-hidden="true"><g fill="${c}" stroke="#0a0e1a" stroke-width="6" stroke-linejoin="round"><path d="M62 62 48 18 92 48Z M138 62l14-44-44 30Z"/><path d="M100 38c52 0 76 44 76 90 0 42-32 56-76 56s-76-14-76-56c0-46 24-90 76-90Z"/></g><g fill="#fff" stroke="#0a0e1a" stroke-width="5"><circle cx="74" cy="100" r="19"/><circle cx="126" cy="100" r="19"/></g><g fill="#0a0e1a"><circle cx="79" cy="103" r="9"/><circle cx="121" cy="103" r="9"/></g><path d="M78 138q22 16 44 0" fill="none" stroke="#0a0e1a" stroke-width="6" stroke-linecap="round"/></svg>`;
+  }
+  const nmThumbHtml = (nm) => NM_NO_PIC.has(nm.id) ? mascotSvg(nm.id) : `<img src="nm/thumb/${nm.id}.webp" alt="" width="80" height="45" loading="lazy">`;
+  const nmBannerHtml = (nm) => NM_NO_PIC.has(nm.id) ? mascotSvg(nm.id) : `<img src="${NM_IMG[nm.id] || `nm/${nm.id}.webp`}" alt="${nm.name}" loading="lazy">`;
+
   function renderCardInner(nm) {
+    const isOther = nm.category === 'other';
     // condition tags（改用去背天氣 icon）
     let conds = '';
     if (nm.weather) {
@@ -11119,21 +11219,18 @@ async function checkAndRecordAction(actionType) {
     if (nm.timeReq) conds += `<span class="condition-tag night-tag"><span class="icon">☾</span>${nm.timeReq}</span>`;
     if (!nm.weather && !nm.timeReq) conds += `<span class="condition-tag no-condition">無條件限制</span>`;
 
-    const bannerSrc = (typeof NM_IMG !== 'undefined' && NM_IMG[nm.id]) ? NM_IMG[nm.id] : '';
-    const banner = bannerSrc
-      ? `<div class="nm-banner"><img src="${bannerSrc}" alt="${nm.name}"><span class="lv-badge">LV<span class="n">${nm.level}</span></span></div>`
-      : '';
+    const banner = `<div class="nm-banner">${nmBannerHtml(nm)}<span class="lv-badge">LV<span class="n">${nm.level}</span></span></div>`;
 
     return `
       ${banner}
       <div class="nm-header">
         <div class="nm-name-block">
           <div class="nm-name">${nm.name}<span class="nickname">${nm.nickname}</span></div>
-          <div class="nm-meta"><span class="en">${nm.en}</span> · ${nm.fate}</div>
+          <div class="nm-meta">${isOther ? `觸發怪 ${nm.mob || '—'}` : `<span class="en">${nm.en}</span> · ${nm.fate}`}</div>
         </div>
       </div>
       <div class="nm-conditions">${conds}</div>
-      <div class="nm-drop"><span class="label">Drops</span>${nm.drop}</div>
+      ${isOther ? '' : `<div class="nm-drop"><span class="label">Drops</span>${nm.drop}</div>`}
       <div class="nm-status">
         <div>
           <div class="status-text zh" data-role="statusLabel">—</div>
@@ -11142,6 +11239,7 @@ async function checkAndRecordAction(actionType) {
         <div class="status-value" data-role="statusValue">—</div>
       </div>
       <button class="report-btn" data-action="report" data-nm="${nm.id}">⚔ 出現回報</button>
+      ${isOther ? `<button class="manual-time-btn" data-action="kill-other" data-nm="${nm.id}" style="display:none;">☠ 死亡回報</button>` : ''}
       <button class="manual-time-btn" data-action="manual-time" data-nm="${nm.id}">✎ 手動輸入時間</button>
       <button class="reset-btn" data-action="reset-single" data-nm="${nm.id}" style="display:none;">取消此次回報</button>
     `;
@@ -11212,6 +11310,70 @@ async function checkAndRecordAction(actionType) {
     return `${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;
   }
 
+  // ---- 一般 NM 的進行中狀態 ----
+  // 回報出現時寫入 spawns，不建立 activeEvents（Discord 機器人監聽 activeEvents，因此不會發通知）。
+  // 死亡與開打時間存在 state/otherEvents/<nmId>，用 spawnedAt 綁定那一次出現。
+  // 沒有人回報死亡時，開打 10 分鐘後視為死亡，規則和八寶、島主相同，不需要寫入資料庫。
+  function otherEventInfo(nmId, zone, now = Date.now()) {
+    const spawnedAt = (state.spawns || {})[nmId];
+    if (!spawnedAt) return null;
+    const guard = Math.max((state.instanceResets || {})[zone] || 0, (state.newIslandMark || {})[zone] || 0);
+    if (spawnedAt <= guard) return null;
+    const saved = (state.otherEvents || {})[nmId];
+    const rec = (saved && saved.spawnedAt === spawnedAt) ? saved : {};
+    const manual = typeof rec.pullSecondsLeft === 'number';
+    const pullSecondsLeft = manual ? rec.pullSecondsLeft : DEFAULT_PULL_SECONDS_LEFT;
+    const pullAt = spawnedAt + (NM_LIFETIME_SEC - pullSecondsLeft) * 1000;
+    return {
+      nmId, zone, spawnedAt, pullSecondsLeft, pullSetBy: manual ? 'manual' : 'default', rec,
+      cooling: now - spawnedAt < 2 * 60 * 60 * 1000,
+      alive: !rec.deadAt && now <= pullAt + 10 * 60 * 1000,
+    };
+  }
+  const isOtherShown = () => (soundPrefs.baShow || {}).other === true; // 「進行中」是否顯示一般 NM，預設關
+  function liveOtherEvents() {
+    if (!isOtherShown()) return [];
+    const out = [];
+    Object.entries(NM_DATA).forEach(([zone, zd]) => zd.nms.forEach(nm => {
+      const ev = nm.category === 'other' ? otherEventInfo(nm.id, zone) : null;
+      if (ev && ev.alive) out.push(ev);
+    }));
+    return out;
+  }
+  const otherPanelSig = (list) => list.map(o => `${o.nmId}@${o.spawnedAt}@${o.pullSecondsLeft}`).join(',');
+  let _otherPanelSig = '';
+
+  async function saveOtherEvent(ev, patch) {
+    const value = { ...ev.rec, spawnedAt: ev.spawnedAt, ...patch };
+    if (window.__DEMO__) state.otherEvents = { ...state.otherEvents, [ev.nmId]: value };
+    else await applyUpdates({ [`otherEvents/${ev.nmId}`]: value });
+    updateActivePanel();
+    if (window.reapplyDensity) window.reapplyDensity();
+  }
+  async function handleOtherKill(nmId) {
+    if (!window.__DEMO__) {
+      if (!requireLogin()) return;
+      if (isBanned()) { showBannedModal(); return; }
+      if (!await checkAndRecordAction('kill')) return;
+    }
+    const zone = findZoneOfNm(nmId);
+    const ev = otherEventInfo(nmId, zone);
+    if (!ev || !ev.alive) return;
+    await saveOtherEvent(ev, { deadAt: Date.now(), deadBy: window.__DEMO__ ? null : getUserStub() });
+    if (!window.__DEMO__) logUserAction('kill', { nmId, zone });
+  }
+  function confirmOtherKill(nmId) {
+    const nm = findNm(nmId), zone = findZoneOfNm(nmId);
+    if (nm) showNmConfirmModal(nm, NM_DATA[zone].label, `確認「${nm.name}」已被擊殺？`, () => handleOtherKill(nmId));
+  }
+  async function handleOtherPull(nmId, secondsLeft) {
+    if (!window.__DEMO__ && !requireLogin()) return;
+    const ev = otherEventInfo(nmId, findZoneOfNm(nmId));
+    if (!ev || !ev.alive) return;
+    await saveOtherEvent(ev, { pullSecondsLeft: secondsLeft, pullSetByUser: window.__DEMO__ ? null : getUserStub() });
+    if (!window.__DEMO__) logUserAction('pull_adjust', { nmId, secondsLeft });
+  }
+
   function updateActivePanel() {
     const events = state.activeEvents || {};
     const body = document.getElementById('stripActiveBody');
@@ -11228,6 +11390,13 @@ async function checkAndRecordAction(actionType) {
       });
     });
 
+    const others = liveOtherEvents();
+    _otherPanelSig = otherPanelSig(others);
+    others.forEach(o => items.push({
+      id: `other:${o.nmId}`, isOld: false, isOther: true,
+      ev: { ...o, reportedBy: { name: (state.otherReporters || {})[o.nmId] || '未知' } },
+    }));
+
     countEl.textContent = String(items.length);
 
     if (items.length === 0) {
@@ -11235,15 +11404,16 @@ async function checkAndRecordAction(actionType) {
       return;
     }
 
-    // sort: current events first, then old; within each, oldest spawn first
+    // 順序：八寶與島主、一般 NM、舊島；同一組內先出現的在前
     items.sort((a, b) => {
+      if (!!a.isOther !== !!b.isOther && !a.isOld && !b.isOld) return a.isOther ? 1 : -1;
       if (a.isOld !== b.isOld) return a.isOld ? 1 : -1;
       return a.ev.spawnedAt - b.ev.spawnedAt;
     });
 
     const now = Date.now();
     let html = '';
-    items.forEach(({ id, ev, isOld }) => {
+    items.forEach(({ id, ev, isOld, isOther }) => {
       const data = findNmData(ev.nmId);
       if (!data) return;
       const { nm, zoneLabel } = data;
@@ -11259,7 +11429,8 @@ async function checkAndRecordAction(actionType) {
 
       const cardClass = isOld ? 'active-event-card old-island' : 'active-event-card';
       const oldBadge = isOld ? '<span class="old-badge">舊島</span>' : '';
-      const killAction = isOld ? 'kill-old-event' : 'kill-event';
+      const killAction = isOther ? 'kill-other' : (isOld ? 'kill-old-event' : 'kill-event');
+      const avatar = isOther ? '' : `<img class="reporter-avatar" src="${escapeHtml(getAvatarUrl(ev.reportedBy && ev.reportedBy.avatar))}" alt="" /> `;
       const inputDisabled = isOld ? 'disabled' : '';
 
       html += `
@@ -11269,10 +11440,10 @@ async function checkAndRecordAction(actionType) {
             <span class="ae-countdown ${passed ? 'passed' : ''}">${passed ? `已開打 ${fmtMmSs(-timeUntilPull)}` : `距開打 ${fmtMmSs(timeUntilPull)}`}</span>
           </div>
           <div class="ae-r2">
-            <span class="ae-reporter">${ev.reportedBy ? `<img class="reporter-avatar" src="${getAvatarUrl(ev.reportedBy.avatar)}" alt="" /> ${ev.reportedBy.name}` : `${zoneLabel}`} 回報 · 出現 ${spawnHM}</span>
+            <span class="ae-reporter">${ev.reportedBy ? `${avatar}${escapeHtml(ev.reportedBy.name || '')}` : zoneLabel} 回報 · 出現 ${spawnHM}</span>
             <span class="ae-r2-right">
               <span class="ae-pull-mini" title="NM 剩餘時間 (MMSS)">開打時間<input class="ae-pull-input" type="text" inputmode="numeric" ${inputDisabled} value="${secsToMMSS(ev.pullSecondsLeft)}" data-evt="${id}" data-action="pull-input" /><span class="ae-pull-tag ${tagClass}">${tag}</span></span>
-              <button class="ae-kill-btn" data-evt="${id}" data-action="${killAction}">死亡回報</button>
+              <button class="ae-kill-btn" data-evt="${id}" data-nm="${ev.nmId}" data-action="${killAction}">死亡回報</button>
             </span>
           </div>
         </div>`;
@@ -11294,6 +11465,13 @@ async function checkAndRecordAction(actionType) {
         });
       }
     });
+    const others = liveOtherEvents();
+    const panel = document.getElementById('stripActiveBody');
+    // 一般 NM 自動判死或切換顯示開關時重建面板；正在輸入開打時間時先不動
+    if (otherPanelSig(others) !== _otherPanelSig && !(panel && panel.contains(document.activeElement) && document.activeElement.matches('input'))) {
+      updateActivePanel();
+    }
+    others.forEach(o => { oldEvents[`other:${o.nmId}`] = o; });
     const now = Date.now();
     document.querySelectorAll('.active-event-card').forEach(card => {
       const evtId = card.dataset.evt;
@@ -11771,7 +11949,6 @@ async function checkAndRecordAction(actionType) {
     const rows = document.querySelectorAll('[data-ccrow]');
     if (!rows.length) return;
     let needRebuild = false;
-    const OTHER_COOLDOWN_MS = 2 * 60 * 60 * 1000;
     rows.forEach(row => {
       const nmId = row.getAttribute('data-ccrow');
       const zid = row.getAttribute('data-cczone');
@@ -11784,18 +11961,11 @@ async function checkAndRecordAction(actionType) {
       const tcell = row.querySelector('.cc-time');
       if (tcell && tcell.textContent !== tv) tcell.textContent = tv;
 
-      // v2.8.5：「其它」NM 的動作鈕（取消/出現）本函式不就地換，由整表重建負責。
-      // 若某列還顯示「取消」但其實冷卻已過（該回到「出現」），觸發一次重建把按鈕與事件重綁正確。
+      // 一般 NM 的動作鈕（出現、取消、死亡）和目前狀態不符時，重建整張表
       if (nm.category === 'other') {
-        const actCell = row.querySelector('.cc-act');
-        if (actCell && actCell.querySelector('.cc-cancel')) {
-          const spawnTs = (typeof state !== 'undefined' && state.spawns) ? (state.spawns[nmId] || 0) : 0;
-          const resetTs = (typeof state !== 'undefined' && state.instanceResets) ? (state.instanceResets[zid] || 0) : 0;
-          const newIsTs = (typeof state !== 'undefined' && state.newIslandMark) ? (state.newIslandMark[zid] || 0) : 0;
-          const guardTs = Math.max(resetTs, newIsTs);
-          const stillActive = spawnTs && spawnTs > guardTs && (Date.now() - spawnTs) < OTHER_COOLDOWN_MS;
-          if (!stillActive) needRebuild = true;
-        }
+        const ev = otherEventInfo(nmId, zid);
+        const has = (sel) => !!row.querySelector(sel);
+        if (has('.cc-cancel') !== !!(ev && ev.cooling) || has('.cc-kill') !== !!(ev && ev.alive)) needRebuild = true;
       }
     });
     if (needRebuild && typeof window.reapplyDensity === 'function') window.reapplyDensity();
@@ -11921,11 +12091,7 @@ async function checkAndRecordAction(actionType) {
     if (nm.timeReq) condTags.push(`<span class="nm-confirm-tag night">☾ ${nm.timeReq}</span>`);
     if (!nm.weather && !nm.timeReq) condTags.push(`<span class="nm-confirm-tag none">無條件</span>`);
 
-    // 其它 NM 無圖（opts.noImage）
-    const imgSrc = (!opts.noImage && typeof NM_IMG !== 'undefined' && NM_IMG[nm.id]) ? NM_IMG[nm.id] : '';
-    const imgSlot = imgSrc
-      ? `<div class="nm-confirm-img-slot has-img"><img src="${imgSrc}" alt="${escapeHtml(nm.name)}"></div>`
-      : (opts.noImage ? '' : `<div class="nm-confirm-img-slot"><span>🎴</span></div>`);
+    const imgSlot = opts.noImage ? '' : `<div class="nm-confirm-img-slot has-img">${nmBannerHtml(nm)}</div>`;
 
     const extraHtml = `
       <div class="nm-confirm-card">
@@ -13093,6 +13259,8 @@ async function checkAndRecordAction(actionType) {
     const apBody = document.getElementById('stripActiveBody');
     if (apBody) {
       apBody.addEventListener('click', (e) => {
+        const otherBtn = e.target.closest('button[data-action="kill-other"]');
+        if (otherBtn) { confirmOtherKill(otherBtn.dataset.nm); return; }
         // kill current-island event
         const btn = e.target.closest('button[data-action="kill-event"]');
         if (btn) {
@@ -13140,7 +13308,8 @@ async function checkAndRecordAction(actionType) {
         const raw = e.target.value;
         const secs = parsePullInput(raw);
         if (secs !== null && secs >= 0 && secs <= NM_LIFETIME_SEC) {
-          handleSetPullTime(evtId, secs);
+          if (evtId.startsWith('other:')) handleOtherPull(evtId.slice(6), secs);
+          else handleSetPullTime(evtId, secs);
         } else {
           // invalid input — restore the panel
           updateActivePanel();
@@ -13215,13 +13384,19 @@ async function checkAndRecordAction(actionType) {
         const zoneId = findZoneOfNm(nmId);
         const zoneLabel = zoneId ? NM_DATA[zoneId].label : '';
         if (nm) {
-          showNmConfirmModal(nm, zoneLabel, `確認回報「${nm.name}」已出現？`, () => handleReport(nmId));
+          const report = nm.category === 'other' ? window.otherNmActions.spawn : handleReport;
+          showNmConfirmModal(nm, zoneLabel, `確認回報「${nm.name}」已出現？`, () => report(nmId));
         }
+      } else if (btn.dataset.action === 'kill-other' && btn.closest('.nm-card')) {
+        confirmOtherKill(btn.dataset.nm);
       } else if (btn.dataset.action === 'manual-time') {
-        openManualReportChooser(btn.dataset.nm);
+        const nm = findNm(btn.dataset.nm);
+        if (nm && nm.category === 'other') window.otherNmActions.fix(nm.id);
+        else openManualReportChooser(btn.dataset.nm);
       } else if (btn.dataset.action === 'reset-single') {
         const nmId = btn.dataset.nm;
         const nm = findNm(nmId);
+        if (nm && nm.category === 'other') { window.otherNmActions.cancel(nmId); return; }
         showModal(
           '取消此次回報',
           `取消「${nm.name}」的死亡回報？冷卻計時將清除。`,
@@ -13870,6 +14045,7 @@ async function checkAndRecordAction(actionType) {
       updates[`spawns/${nmId}`]=now;
       updates[`otherReporters/${nmId}`]=reporterName;   // 上次出現回報者（其它 NM 專用）
       updates[`otherReportersPrev/${nmId}`]=prevName;    // 保存前一位，供取消還原
+      updates[`otherEvents/${nmId}`]=null;               // 清掉上一次出現的死亡與開打時間
       if(typeof applyUpdates==='function'){ await applyUpdates(updates); }
       try{ if(typeof triggeringRef!=='undefined') await triggeringRef.child(nmId).remove(); }catch(e){}
       if(typeof logUserAction==='function') logUserAction('report',{nmId});
@@ -13892,6 +14068,7 @@ async function checkAndRecordAction(actionType) {
         updates[`spawns/${nmId}`]=null;                   // 清除出現時間（回到沒生過）
         updates[`otherReporters/${nmId}`]=prevName;       // 還原上一位回報者（空就空）
         updates[`otherReportersPrev/${nmId}`]=null;
+        updates[`otherEvents/${nmId}`]=null;
         if(typeof applyUpdates==='function'){ await applyUpdates(updates); }
         if(typeof logUserAction==='function') logUserAction('cancel',{nmId});
         if(window.reapplyDensity) window.reapplyDensity();
@@ -13937,6 +14114,7 @@ async function checkAndRecordAction(actionType) {
           const updates={};
           updates[`spawns/${nmId}`]=ts;
           updates[`otherReporters/${nmId}`]=reporterName;
+          updates[`otherEvents/${nmId}`]=null;
           const zone=findZoneOfNm(nmId);
           if(zone && state.instanceResets[zone] && state.instanceResets[zone] > ts){ updates[`instanceResets/${zone}`]=ts-1; }
           if(typeof applyUpdates==='function'){ await applyUpdates(updates); }
@@ -13957,18 +14135,16 @@ async function checkAndRecordAction(actionType) {
         }
       });
     }
-    // 一般模式：依追蹤分類隱藏卡片（其它分類在一般模式一律隱藏）
+    // 島嶼頁的卡片固定顯示八寶與島主；追蹤勾選的範圍是「自定義追蹤」分頁
     function applyTrackingFilter(){
-      document.querySelectorAll('.nm-card').forEach(card=>{
+      document.querySelectorAll('.zone-content:not(#zone-custom) .nm-card').forEach(card=>{
         const nm=findNm(card.dataset.nm); if(!nm) return;
-        const c=nm.category||'bao';
-        let show = isNmTracked(nm);
-        if(c==='other') show=false; // 一般模式不顯示其它
-        card.style.display = show?'':'none';
+        card.style.display = nm.category==='other' ? 'none' : '';
       });
-      if(densityMode==='compact'){ applyDensityAll(); } // 緊湊模式重繪以套用篩選
+      if(activeZone==='custom') window.renderCustomTracking();
     }
     window.applyTrackingFilter = applyTrackingFilter;
+    window.otherNmActions = { spawn: handleOtherSpawn, cancel: handleOtherCancel, fix: openOtherFixModal }; // 卡片按鈕用
     // #3 島嶼存活時間：距上次新島重置多久（重置過歸零，即從重置時間開始計）
     const ZONE_EL = { anemos:'wind', pagos:'ice', pyros:'fire', hydatos:'water' };
     const ZONE_SHORT2 = { anemos:'常風', pagos:'恆冰', pyros:'湧火', hydatos:'豐水' };
@@ -14188,26 +14364,16 @@ async function checkAndRecordAction(actionType) {
       // 收集所有島的 NM（附帶 zoneId）
       let all=[];
       Object.entries(NM_DATA).forEach(([zid,zd])=>zd.nms.forEach(nm=>all.push({nm,zid})));
+      const list=all.filter(({nm})=>isNmTracked(nm)); // 兩種模式都顯示有勾選的項目
       if(densityMode==='compact'){
-        // 緊湊：依個別追蹤勾選
-        const list=all.filter(({nm})=>isNmTracked(nm));
         grid.classList.add('compact');
-        grid.innerHTML = list.length? compactTableHtmlMulti(list) : '';
+        const html = list.length ? compactTableHtml(list, true) : '';
+        // 每秒都會呼叫；除了計時與狀態色以外沒有變化時就地更新，不重建表格
+        const sig = html.replace(/<tr class="[a-z]*"/g,'<tr').replace(/<td class="cc-time">[^<]*/g,'');
+        if (grid.dataset.customSig === sig && grid.querySelector('table')) updateCompactRows();
+        else { grid.dataset.customSig = sig; grid.innerHTML = html; bindCompactTable(grid, window.renderCustomTracking); }
         note.style.display = list.length? 'none':'block';
-        // 一般八寶/島主出現：走二段確認
-        grid.querySelectorAll('.cc-report:not(.other)').forEach(b=>b.onclick=()=>{ const nm=findNm(b.dataset.nm); const zid=b.dataset.zone; const zl=NM_DATA[zid]?NM_DATA[zid].label:''; if(nm) showNmConfirmModal(nm,zl,`確認回報「${nm.name}」已出現？`,()=>handleReport(b.dataset.nm)); });
-        grid.querySelectorAll('.cc-report.other').forEach(b=>b.onclick=()=>handleOtherSpawn(b.dataset.nm));
-        grid.querySelectorAll('.cc-cancel').forEach(b=>{
-          const left = shouldLockCancel(b.dataset.nm);
-          if(left>0) lockBtn(b, left);
-          b.onclick=()=>handleOtherCancel(b.dataset.nm);
-        });
-        grid.querySelectorAll('.cc-fix').forEach(b=>b.onclick=()=>openOtherFixModal(b.dataset.nm));
-        grid.querySelectorAll('.cc-sortable').forEach(th=>th.onclick=()=>{ const k=th.dataset.sort; if(sortKey===k){sortDir=(sortDir==='asc'?'desc':'asc');}else{sortKey=k;sortDir='asc';} window.renderCustomTracking(); });
-        grid.querySelectorAll('.cc-map').forEach(b=>b.onclick=()=>showMapPlaceholder(b.dataset.nm));
       }else{
-        // 一般：只顯示 bao/lord 中被追蹤的（other 只在緊湊顯示）
-        const list=all.filter(({nm})=>isNmTracked(nm) && (nm.category||'bao')!=='other');
         grid.classList.remove('compact');
         const sig = list.map(({nm})=>nm.id).join(',');
         if (grid.dataset.customSig === sig && grid.children.length === list.length) {
@@ -14238,6 +14404,8 @@ async function checkAndRecordAction(actionType) {
         const detailEl=card.querySelector('[data-role="statusDetail"]');
         const resetBtn=card.querySelector('[data-action="reset-single"]');
         if(resetBtn) resetBtn.style.display = info.lastSpawn ? '' : 'none';
+        const killBtn=card.querySelector('[data-action="kill-other"]');
+        if(killBtn){ const ev=otherEventInfo(nm.id, zid); killBtn.style.display = (ev && ev.alive) ? '' : 'none'; }
         if(!labelEl||!valueEl) return;
         const disp=nmDisplay(info);
         labelEl.textContent=disp.label;
@@ -14245,76 +14413,72 @@ async function checkAndRecordAction(actionType) {
         if(detailEl) detailEl.innerHTML=disp.waitCond?'<span class="wait-cond">等待條件</span>':'';
       });
     }
-    // 多島合併的緊湊表（自定義追蹤用，含島嶼欄）
-    function compactTableHtmlMulti(list){
+    const ZONE_SHORT = { anemos:'常風', pagos:'恆冰', pyros:'湧火', hydatos:'豐水' };
+    // 緊湊表。list 為 [{nm, zid}]；八寶與島主固定在上方，兩組各自依目前的欄位排序
+    function compactTableHtml(list, showZone){
       const rows=list.map(({nm,zid})=>{
         const d=nmDisplay(getNmStatus(zid,nm));
-        return {nm,zid,cls:d.cls,tv:d.text||'可觸發',sortSecs:d.sortSecs};
+        return {nm,zid,group:nm.category==='other'?1:0,cls:d.cls,tv:d.text||'可觸發',sortSecs:d.sortSecs};
       });
-      rows.sort((a,b)=>{let r=sortKey==='level'?(a.nm.level-b.nm.level):((a.sortSecs-b.sortSecs)||0);return sortDir==='asc'?r:-r;});
-      const lvArrow=sortKey==='level'?(sortDir==='asc'?'▲':'▼'):'↕';
-      const tmArrow=sortKey==='time'?(sortDir==='asc'?'▲':'▼'):'↕';
-      const zoneShort={anemos:'常風',pagos:'恆冰',pyros:'湧火',hydatos:'豐水'};
+      rows.sort((a,b)=>{
+        if(a.group!==b.group) return a.group-b.group;
+        const r = sortKey==='level' ? (a.nm.level-b.nm.level) : ((a.sortSecs-b.sortSecs)||0);
+        return sortDir==='asc' ? r : -r;
+      });
+      const arrow = (key)=> sortKey===key ? (sortDir==='asc'?'▲':'▼') : '↕';
       const body=rows.map(({nm,zid,cls,tv})=>{
         let cond='';
-        if(nm.weather){const ic=(typeof WX_ICON!=='undefined'&&WX_ICON[nm.weather])?`<img src="${WX_ICON[nm.weather]}">`:'';cond+=`<span class="cc-wx">${ic}${nm.weather}</span>`;}
+        if(nm.weather){const ic=WX_ICON[nm.weather]?`<img src="${WX_ICON[nm.weather]}" alt="">`:'';cond+=`<span class="cc-wx">${ic}${nm.weather}</span>`;}
         if(nm.timeReq){cond+=`<span class="cc-wx">🌙 ${nm.timeReq}</span>`;}
-        if(!nm.weather&&!nm.timeReq)cond='<span style="color:var(--ink-faded)">無條件</span>';
-        const roleTag = nm.category==='lord'?'<span class="nk" style="color:var(--gold-bright)">島主</span>':(nm.category==='bao'?'<span class="nk" style="color:var(--el-ice)">八寶</span>':'');
-        // 其它 NM 也需出現/取消/修正三鈕
-        let actionCell;
+        if(!cond) cond='<span style="color:var(--ink-faded)">無條件</span>';
+        const roleTag = nm.category==='lord'?'<span class="nk" style="color:var(--gold-bright)">島主</span>':(nm.category==='other'?'':'<span class="nk" style="color:var(--el-ice)">八寶</span>');
+        const attrs=`data-nm="${nm.id}" data-zone="${zid}"`;
+        let action;
         if(nm.category==='other'){
-          const spawnTs = (typeof state!=='undefined' && state.spawns) ? state.spawns[nm.id] : 0;
-          const COOLDOWN_MS = 2*60*60*1000;
-          const resetTs = (typeof state!=='undefined' && state.instanceResets) ? (state.instanceResets[zid]||0) : 0;
-          const newIsTs = (typeof state!=='undefined' && state.newIslandMark) ? (state.newIslandMark[zid]||0) : 0;
-          const guardTs = Math.max(resetTs, newIsTs);
-          const stillActive = spawnTs && spawnTs > guardTs && (Date.now()-spawnTs) < COOLDOWN_MS;
-          actionCell = stillActive
-            ? `<button class="cc-cancel" data-nm="${nm.id}" data-zone="${zid}">取消</button>`
-            : `<button class="cc-report other" data-nm="${nm.id}" data-zone="${zid}">出現</button>`;
-          actionCell += `<button class="cc-fix" data-nm="${nm.id}" data-zone="${zid}" title="手動輸入/修正出現時間">修正</button>`;
+          const ev=otherEventInfo(nm.id, zid);
+          action = (ev && ev.alive ? `<button class="cc-kill" ${attrs}>死亡</button>` : '')
+            + (ev && ev.cooling ? `<button class="cc-cancel" ${attrs}>取消</button>` : `<button class="cc-report other" ${attrs}>出現</button>`)
+            + `<button class="cc-fix" ${attrs} title="手動輸入或修正出現時間">修正</button>`;
         }else{
-          actionCell = `<button class="cc-report" data-nm="${nm.id}" data-zone="${zid}">出現</button>`;
+          action=`<button class="cc-report" ${attrs}>出現</button>`;
         }
         return `<tr class="${cls}" data-ccrow="${nm.id}" data-cczone="${zid}">
           <td class="cc-lv">Lv${nm.level}</td>
+          <td class="cc-pic">${nmThumbHtml(nm)}</td>
           <td class="cc-nm"><b>${nm.name}</b><span class="nk">${nm.nickname||''}</span> ${roleTag}</td>
-          <td class="cc-zone">${zoneShort[zid]||''}</td>
-          <td><button class="cc-map" data-nm="${nm.id}" title="地圖位置">🗺️</button></td>
+          ${showZone?`<td class="cc-zone">${ZONE_SHORT[zid]||''}</td>`:''}
+          <td class="cc-mapcell"><button class="cc-map" data-nm="${nm.id}" title="地圖位置">🗺️</button></td>
           <td class="cc-mob">${nm.mob||''}</td>
-          <td><div class="cc-cond">${cond}</div></td>
-          <td class="cc-last">${(typeof state!=='undefined' && state.otherReporters && state.otherReporters[nm.id]) ? state.otherReporters[nm.id] : '—'}</td>
+          <td class="cc-condcell"><div class="cc-cond">${cond}</div></td>
+          <td class="cc-last">${escapeHtml((state.otherReporters||{})[nm.id]||'—')}</td>
           <td class="cc-time">${tv}</td>
-          <td class="cc-act">${actionCell}</td>
+          <td class="cc-act">${action}</td>
         </tr>`;
       }).join('');
       return `<table class="nm-table-c"><thead><tr>
-        <th class="cc-sortable" data-sort="level"><span class="cc-th-in">等級<span class="cc-arrow">${lvArrow}</span></span></th>
-        <th>NM</th><th>島嶼</th><th>位置</th><th>觸發怪</th><th>條件</th><th>上次出現回報</th>
-        <th class="cc-sortable" data-sort="time"><span class="cc-th-in">計時<span class="cc-arrow">${tmArrow}</span></span></th>
+        <th class="cc-sortable" data-sort="level"><span class="cc-th-in">等級<span class="cc-arrow">${arrow('level')}</span></span></th>
+        <th></th><th>NM</th>${showZone?'<th>島嶼</th>':''}<th>位置</th><th>觸發怪</th><th>條件</th><th>上次出現回報</th>
+        <th class="cc-sortable" data-sort="time"><span class="cc-th-in">計時<span class="cc-arrow">${arrow('time')}</span></span></th>
         <th></th></tr></thead><tbody>${body}</tbody></table>`;
+    }
+    function bindCompactTable(grid, rerender){
+      const on=(sel,fn)=>grid.querySelectorAll(sel).forEach(b=>{ b.onclick=()=>fn(b.dataset.nm, b); });
+      on('.cc-report:not(.other)', (id,b)=>{ const nm=findNm(id); if(nm) showNmConfirmModal(nm, NM_DATA[b.dataset.zone].label, `確認回報「${nm.name}」已出現？`, ()=>handleReport(id)); });
+      on('.cc-report.other', handleOtherSpawn);
+      on('.cc-cancel', handleOtherCancel);
+      grid.querySelectorAll('.cc-cancel').forEach(b=>{ const left=shouldLockCancel(b.dataset.nm); if(left>0) lockBtn(b,left); }); // 剛回報的 10 秒內鎖住取消
+      on('.cc-kill', confirmOtherKill);
+      on('.cc-fix', openOtherFixModal);
+      on('.cc-map', showMapPlaceholder);
+      grid.querySelectorAll('.cc-sortable').forEach(th=>{ th.onclick=()=>{ const k=th.dataset.sort; if(sortKey===k) sortDir=(sortDir==='asc'?'desc':'asc'); else { sortKey=k; sortDir='asc'; } rerender(); }; });
     }
     function applyDensityZone(zid){
       const zoneData=NM_DATA[zid]; if(!zoneData) return;
       const grid=document.querySelector(`#zone-${zid} .nm-grid`); if(!grid) return;
       if(densityMode==='compact'){
         grid.classList.add('compact');
-        grid.innerHTML=compactTableHtml(zoneData.nms, zid);
-        // 八寶/島主：出現（走二段確認）
-        grid.querySelectorAll('.cc-report:not(.other)').forEach(b=>b.onclick=()=>{ const nm=findNm(b.dataset.nm); const zl=NM_DATA[zid].label; if(nm) showNmConfirmModal(nm,zl,`確認回報「${nm.name}」已出現？`,()=>handleReport(b.dataset.nm)); });
-        // 其它 NM：出現（無二段確認、無圖、記防濫用、直接 2hr 計時）
-        grid.querySelectorAll('.cc-report.other').forEach(b=>b.onclick=()=>handleOtherSpawn(b.dataset.nm));
-        // 其它 NM：取消（二段確認；只在剛剛回報的 10 秒內鎖）
-        grid.querySelectorAll('.cc-cancel').forEach(b=>{
-          const left = shouldLockCancel(b.dataset.nm);
-          if(left>0) lockBtn(b, left);
-          b.onclick=()=>handleOtherCancel(b.dataset.nm);
-        });
-        // 其它 NM：修正（手動輸入時間）
-        grid.querySelectorAll('.cc-fix').forEach(b=>b.onclick=()=>openOtherFixModal(b.dataset.nm));
-        grid.querySelectorAll('.cc-sortable').forEach(th=>th.onclick=()=>{ const k=th.dataset.sort; if(sortKey===k){ sortDir=(sortDir==='asc'?'desc':'asc'); } else { sortKey=k; sortDir='asc'; } applyDensityAll(); });
-        grid.querySelectorAll('.cc-map').forEach(b=>b.onclick=()=>{ showMapPlaceholder(b.dataset.nm); });
+        grid.innerHTML=compactTableHtml(zoneData.nms.map(nm=>({nm,zid})), false);
+        bindCompactTable(grid, applyDensityAll);
       }else{
         grid.classList.remove('compact');
         grid.innerHTML='';
@@ -14344,64 +14508,6 @@ async function checkAndRecordAction(actionType) {
       setTrackPrefs(prefs);
     }
     let sortKey='level', sortDir='asc'; // level|time ; asc|desc
-    function compactTableHtml(nms, zid){
-      // 篩選追蹤分類（緊湊模式才會顯示 other；其它 NM 即使未追蹤也不在這顯示）
-      let list=nms.filter(nm=>isNmTracked(nm));
-      // 計算每隻狀態與排序用數值
-      const rows=list.map(nm=>{
-        const d=nmDisplay(getNmStatus(zid,nm));
-        return {nm,cls:d.cls,tv:d.text||'可觸發',sortSecs:d.sortSecs};
-      });
-      // 排序
-      rows.sort((a,b)=>{
-        let r = sortKey==='level' ? (a.nm.level-b.nm.level) : ((a.sortSecs-b.sortSecs)||0);
-        return sortDir==='asc'? r : -r;
-      });
-      const lvArrow = sortKey==='level' ? (sortDir==='asc'?'▲':'▼') : '↕';
-      const tmArrow = sortKey==='time' ? (sortDir==='asc'?'▲':'▼') : '↕';
-      const body=rows.map(({nm,cls,tv})=>{
-        let cond='';
-        if(nm.weather){const ic=(typeof WX_ICON!=='undefined'&&WX_ICON[nm.weather])?`<img src="${WX_ICON[nm.weather]}">`:'';cond+=`<span class="cc-wx">${ic}${nm.weather}</span>`;}
-        if(nm.timeReq){cond+=`<span class="cc-wx">🌙 ${nm.timeReq}</span>`;}
-        if(!nm.weather&&!nm.timeReq)cond='<span style="color:var(--ink-faded)">無條件</span>';
-        const lastReporter = (typeof state!=='undefined' && state.otherReporters && state.otherReporters[nm.id]) ? state.otherReporters[nm.id] : '—';
-        const roleTag = nm.category==='lord'?'<span class="nk" style="color:var(--gold-bright)">島主</span>':(nm.category==='other'?'':'<span class="nk" style="color:var(--el-ice)">八寶</span>');
-        // 其它 NM：出現/取消(已生過且仍有效) + 修正鈕；八寶島主：原本的出現鈕
-        let actionCell;
-        if(nm.category==='other'){
-          // 判斷是否仍處於「有效的出現紀錄」狀態：spawn 時間存在 + 2 小時內 + 未被新島重置覆蓋
-          const spawnTs = (typeof state!=='undefined' && state.spawns) ? state.spawns[nm.id] : 0;
-          const COOLDOWN_MS = 2*60*60*1000;
-          const resetTs = (typeof state!=='undefined' && state.instanceResets && zid) ? (state.instanceResets[zid]||0) : 0;
-          const newIsTs = (typeof state!=='undefined' && state.newIslandMark && zid) ? (state.newIslandMark[zid]||0) : 0;
-          const guardTs = Math.max(resetTs, newIsTs);
-          const stillActive = spawnTs && spawnTs > guardTs && (Date.now()-spawnTs) < COOLDOWN_MS;
-          if(stillActive){
-            actionCell=`<button class="cc-cancel" data-nm="${nm.id}" data-zone="${zid}">取消</button>`;
-          }else{
-            actionCell=`<button class="cc-report other" data-nm="${nm.id}" data-zone="${zid}">出現</button>`;
-          }
-          actionCell+=`<button class="cc-fix" data-nm="${nm.id}" data-zone="${zid}" title="手動輸入/修正出現時間">修正</button>`;
-        }else{
-          actionCell=`<button class="cc-report" data-nm="${nm.id}" data-zone="${zid}">出現</button>`;
-        }
-        return `<tr class="${cls}" data-ccrow="${nm.id}" data-cczone="${zid}">
-          <td class="cc-lv">Lv${nm.level}</td>
-          <td class="cc-nm"><b>${nm.name}</b><span class="nk">${nm.nickname||''}</span> ${roleTag}</td>
-          <td><button class="cc-map" data-nm="${nm.id}" title="地圖位置">🗺️</button></td>
-          <td class="cc-mob">${nm.mob||''}</td>
-          <td><div class="cc-cond">${cond}</div></td>
-          <td class="cc-last">${lastReporter}</td>
-          <td class="cc-time">${tv}</td>
-          <td class="cc-act">${actionCell}</td>
-        </tr>`;
-      }).join('');
-      return `<table class="nm-table-c"><thead><tr>
-        <th class="cc-sortable" data-sort="level"><span class="cc-th-in">等級<span class="cc-arrow">${lvArrow}</span></span></th>
-        <th>NM</th><th>位置</th><th>觸發怪</th><th>條件</th><th>上次出現回報</th>
-        <th class="cc-sortable" data-sort="time"><span class="cc-th-in">計時<span class="cc-arrow">${tmArrow}</span></span></th>
-        <th></th></tr></thead><tbody>${body}</tbody></table>`;
-    }
 
     // === 展示安全模式（DEMO）：不連 Firebase、不需登入，用假資料呈現畫面 ===
     // （正式版會還原為下面註解掉的真實連線）
@@ -14961,7 +15067,7 @@ async function checkAndRecordAction(actionType) {
     S.push({ sel:'.settings-tab[data-pane="sound"]', title:'設定 · 提示音', before:settingsTab('sound'),
       body:'這裡可開關提示音、調整音量、上傳自訂音效，也能逐隻 NM 個別設定要不要響。' });
     S.push({ sel:'.settings-tab[data-pane="track"]', title:'設定 · 自定義追蹤NM', before:settingsTab('track'),
-      body:'勾選想追蹤的 NM。提醒：八寶、島主以外的 NM（其它類）要切到「緊湊模式」才會顯示。' });
+      body:'勾選想追蹤的 NM，勾選的項目會顯示在「自定義追蹤」分頁。島嶼分頁切到緊湊模式時，會列出該島全部 NM。' });
     S.push({ sel:'.settings-tab[data-pane="ba"]', title:'設定 · 兵武塔', before:settingsTab('ba'),
       body:'兵武塔的水母／服務台提示音與「是否顯示在進行中區域」都在這裡，四項皆預設關閉。想收到提示、看到資訊，記得自行打開！' });
     S.push({ sel:'.settings-tab[data-pane="other"]', title:'設定 · 其它', before:settingsTab('other'),
