@@ -323,15 +323,15 @@ const WX_ICON = {
   /* ============ ZONE TABS ============ */
   .zone-tabs {
     display: flex;
-    gap: 4px;
+    gap: 8px;
     margin-bottom: 24px;
-    border-bottom: 1px solid var(--border);
     flex-wrap: wrap;
   }
 
   .zone-tab {
-    background: transparent;
-    border: none;
+    background: rgba(20, 26, 44, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 3px;
     padding: 14px 24px;
     font-family: var(--font-display);
     font-size: 14px;
@@ -340,7 +340,7 @@ const WX_ICON = {
     color: var(--ink-faded);
     cursor: pointer;
     position: relative;
-    transition: color 0.2s ease;
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     text-transform: uppercase;
   }
 
@@ -351,20 +351,25 @@ const WX_ICON = {
     letter-spacing: 0.1em;
   }
 
-  .zone-tab:hover {
-    color: var(--ink);
+  .zone-tab:not(.locked):hover {
+    color: var(--ink-bright);
+    background: rgba(48, 58, 88, 0.6);
+    border-color: var(--border-light);
   }
+  .zone-tab:hover .zt-wx small, .zone-tab.active .zt-wx small,
+  .zone-tab:hover .zt-wx .next b, .zone-tab.active .zt-wx .next b { color: var(--ink); }
+  .zone-tab:hover .zt-wx img, .zone-tab.active .zt-wx img { opacity: 1; }
 
   /* 四島分頁的天氣 */
   .zone-tab:has(.zt-wx) {
     flex: 1 1 0; min-width: 0; padding: 7px 14px;
-    display: flex; align-items: center; justify-content: center; gap: 14px; text-align: left;
+    display: flex; align-items: center; justify-content: center; gap: 9px; text-align: left;
   }
   .zone-tab-custom, .zone-tab-ba { padding: 7px 16px; text-align: center; }
   .zt-name .zh { display: block; margin: 0; font-size: 20px; line-height: 1.3; letter-spacing: 0.06em; white-space: nowrap; }
   .zt-en { display: block; font-size: 11px; letter-spacing: 0.14em; }
-  .zt-wx { display: grid; gap: 2px; font-family: var(--font-cjk); letter-spacing: 0; white-space: nowrap; }
-  .zt-wx > span { display: grid; grid-template-columns: 3.4em 20px auto; align-items: center; justify-content: start; gap: 5px; }
+  .zt-wx { display: grid; gap: 2px; font-family: var(--font-cjk); letter-spacing: 0; text-transform: none; white-space: nowrap; }
+  .zt-wx > span { display: grid; grid-template-columns: 38px 20px auto; align-items: center; justify-content: start; gap: 5px; }
   .zt-wx small { font-size: 12px; font-weight: 400; color: var(--ink-faded); text-align: right; }
   .zt-wx b { font-size: 14px; font-weight: 600; color: var(--ink-bright); }
   .zt-wx img { width: 20px; height: 20px; display: block; }
@@ -372,14 +377,15 @@ const WX_ICON = {
   .zt-wx .next img { width: 17px; height: 17px; margin: 0 1.5px; opacity: 0.8; }
   @media (max-width: 1220px) {
     .zone-tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
-    .zone-tab { border-bottom: 1px solid var(--border); }
   }
   @media (max-width: 800px) {
     .zone-tabs { grid-template-columns: 1fr 1fr; }
   }
 
-  .zone-tab.active {
+  .zone-tab.active, .zone-tab.active:hover {
     color: var(--ink-bright);
+    background: rgba(48, 58, 88, 0.45);
+    border-color: currentColor;
   }
 
   /* New island badge — small dot on the top-right corner of the zone tab */
@@ -2405,6 +2411,7 @@ const WX_ICON = {
     .nm-grid { grid-template-columns: 1fr; }
     .zone-tab { padding: 12px 14px; font-size: 12px; }
     .zone-tab .zh { font-size: 14px; }
+    .zone-tabs { gap: 6px; }
     .zone-tab:has(.zt-wx) { padding: 9px 2px; gap: 5px; }
     .zt-name .zh { font-size: 15px; letter-spacing: 0; }
     .zt-en { display: none; }
@@ -3532,15 +3539,21 @@ const WX_ICON = {
   .wq-chip img, .wq-hit img { width: 20px; height: 20px; }
   .wq-input { min-width: 0; max-width: 100%; color-scheme: dark; }
   .wq-chip:focus-visible, .wq-input:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 1px; }
-  .wq-seq { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--ink-faded); }
+  /* 高度固定，加減天氣時下方內容不會移動 */
+  .wq-seqrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; margin-top: 8px; }
+  .wq-seq { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 34px; font-size: 13px; color: var(--ink-faded); }
+  .wq-seq .wq-chip { padding: 4px 7px; gap: 4px; }
+  .wq-seq .wq-chip small { font-size: 12px; opacity: 0.75; }
+  .wq-chip:disabled { opacity: 0.4; cursor: default; border-color: var(--border-light); color: var(--ink); }
   .wq-favs { display: flex; flex-wrap: wrap; gap: 6px; }
   .wq-favs:not(:empty) { margin-bottom: 12px; }
   .wq-fav { display: inline-flex; }
   .wq-fav .wq-chip + .wq-chip { border-left: 0; padding: 4px 9px; color: var(--ink-faded); }
   .wq-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 14px 0 8px; font-size: 13px; color: var(--parchment-dim); }
   .wq-bar .wq-chip { flex: none; }
-  .wq-results { flex: 1 1 auto; min-height: 150px; overflow-y: auto; border: 1px solid var(--border); color-scheme: dark; }
-  .wq-hit { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) auto; gap: 4px 12px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .wq-results { flex: 0 1 330px; min-height: 150px; overflow-y: auto; color-scheme: dark; }
+  .wq-hit { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) auto; gap: 4px 12px; align-items: center; padding: 8px 12px; border: 1px solid var(--border); font-size: 14px; }
+  .wq-hit + .wq-hit, .wq-more { margin-top: -1px; }
   .wq-hit.on { background: rgba(95,214,131,0.12); }
   .wq-when { color: var(--ink-bright); font-weight: 600; font-variant-numeric: tabular-nums; }
   .wq-hit small { display: block; font-size: 12px; font-weight: 400; color: var(--parchment-dim); margin-top: 2px; }
@@ -3549,9 +3562,11 @@ const WX_ICON = {
   .wq-in { text-align: right; white-space: nowrap; }
   .wq-hit.on .wq-in { color: #7fe89d; }
   .wq-empty { padding: 24px 14px; text-align: center; color: var(--parchment-dim); font-size: 14px; line-height: 1.7; }
-  .wq-more { display: block; width: 100%; justify-content: center; border: 0; }
+  .wq-more { display: block; width: 100%; text-align: center; border-color: var(--border); }
   @media (max-width: 640px) {
-    .modal.wq { padding: 16px 14px; overflow-y: auto; }
+    .modal.wq { padding: 16px 14px; height: 90vh; overflow-y: auto; }
+    .wq-seq { min-height: 110px; align-content: flex-start; }
+    .wq-seq img, .wq-seq .wq-chip + span { display: none; }
     .wq-results { flex: none; min-height: 0; overflow: visible; }
     .wq-hit { grid-template-columns: minmax(0, 1fr) auto; }
     .wq-wx { grid-column: 1 / -1; grid-row: 2; }
@@ -4753,7 +4768,10 @@ const WX_ICON = {
       <span class="wq-label">天氣</span>
       <div>
         <div class="wq-chips" id="wqWeathers"></div>
-        <div class="wq-seq" id="wqSeq"></div>
+        <div class="wq-seqrow">
+          <div class="wq-seq" id="wqSeq"></div>
+          <button class="wq-chip" id="wqClear" data-i="all">清除</button>
+        </div>
       </div>
       <span class="wq-label">時段</span>
       <div class="wq-chips" id="wqTimes"></div>
@@ -9778,7 +9796,7 @@ async function processAuthCallback() {
   /* ----------- 天氣查詢 ----------- */
   const WQ_YEAR_SEC = 365 * 86400;
   const WQ_PAGE = 20;
-  const WQ_MAX_SEQ = 6;
+  const WQ_MAX_SEQ = 5;
   const WQ_FAV_KEY = 'wxQueryFavs';
   const WQ_ZONE_NAME = { anemos: '常風', pagos: '恆冰', pyros: '湧火', hydatos: '豐水' };
   const WQ_TIMES = { all: '不限', night: '夜晚', day: '白天' };
@@ -9854,7 +9872,7 @@ async function processAuthCallback() {
   function wqUntil(sec) {
     const h = Math.floor(sec / 3600);
     if (h < 24) return `${fmtMinutes(sec)}後`;
-    return `${Math.floor(h / 24)} 天${h % 24 ? ` ${h % 24} 小時` : ''}後`;
+    return `${Math.floor(h / 24)}d ${h % 24}h後`;
   }
   const wqWxHtml = (w) => `<span>${w === '*' ? '' : condIcon(w)}${w === '*' ? '任何' : w}</span>`;
 
@@ -9913,12 +9931,13 @@ async function processAuthCallback() {
     $('wqWeathers').innerHTML = [...WEATHER_RATES[wq.zone].map(([, w]) => w), '*']
       .map(w => `<button class="wq-chip" data-w="${w}"${full ? ' disabled' : ''}>${w === '*' ? '任何' : condIcon(w) + w}</button>`).join('');
     $('wqSeq').innerHTML = wq.seq.length
-      ? wq.seq.map((w, i) => `<button class="wq-chip on" data-i="${i}" title="移除這一段">${w === '*' ? '任何' : condIcon(w) + w} ×</button>`).join('<span>→</span>') + '<button class="wq-chip" data-i="all">清除</button>'
+      ? wq.seq.map((w, i) => `<button class="wq-chip on" data-i="${i}" title="移除這一段">${w === '*' ? '任何' : condIcon(w) + w}<small>×</small></button>`).join('<span>→</span>')
       : '<span>依序點選天氣，例如點三次打雷就是連續三段打雷。</span>';
+    $('wqClear').disabled = !wq.seq.length;
     const favs = wqGetFavs(), cur = wqKey(wq), faved = favs.some(f => wqKey(f) === cur);
     $('wqFavs').innerHTML = favs.map((f, i) => `<span class="wq-fav"><button class="wq-chip${wqKey(f) === cur ? ' on' : ''}" data-f="${i}">★ ${wqLabel(f)}</button><button class="wq-chip" data-d="${i}" title="移除最愛" aria-label="移除最愛 ${wqLabel(f)}">×</button></span>`).join('');
     const empty = !wq.seq.length && wq.time === 'all';
-    $('wqFavBtn').style.display = empty ? 'none' : '';
+    $('wqFavBtn').style.visibility = empty ? 'hidden' : '';
     $('wqFavBtn').textContent = faved ? '★ 已在最愛' : '☆ 加入最愛';
     $('wqFavBtn').classList.toggle('on', faved);
     $('wqSummary').textContent = empty ? `${WQ_ZONE_NAME[wq.zone]}接下來的天氣` : wqLabel(wq);
@@ -9942,13 +9961,17 @@ async function processAuthCallback() {
     const bd = $('weatherQueryBackdrop');
     if (!bd) return;
     const sel = $('wqNm');
-    sel.innerHTML = '<option value="">選擇 NM 帶入條件</option>' + Object.entries(NM_DATA).map(([z, d]) => {
-      const opts = [...d.nms].sort((a, b) => a.level - b.level).flatMap(nm => [
-        ...nmConds(nm).map(c => [c, `Lv${nm.level} ${nm.name}（${c}）`]),
-        ...mobConds(nm).map(c => [c, `Lv${nm.level} ${nm.name}（觸發怪 ${c}）`]),
-      ]).map(([c, t]) => `<option value="${z}|${c}">${t}</option>`).join('');
-      return opts ? `<optgroup label="${WQ_ZONE_NAME[z]}">${opts}</optgroup>` : '';
+    // 八寶與島主放最上面，一般 NM 依島嶼分組，都依等級排序
+    const nmOpts = (list, showZone) => [...list].sort((a, b) => a.nm.level - b.nm.level).flatMap(({ z, nm }) => {
+      const pre = showZone ? `${WQ_ZONE_NAME[z]}，` : '';
+      return [...nmConds(nm).map(c => [c, `${pre}${c}`]), ...mobConds(nm).map(c => [c, `${pre}觸發怪 ${c}`])]
+        .map(([c, t]) => `<option value="${z}|${c}">Lv${nm.level} ${nm.name}（${t}）</option>`);
     }).join('');
+    const nmGroup = (label, opts) => (opts ? `<optgroup label="${label}">${opts}</optgroup>` : '');
+    const allNms = Object.entries(NM_DATA).flatMap(([z, d]) => d.nms.map(nm => ({ z, nm })));
+    sel.innerHTML = '<option value="">選擇 NM 帶入條件</option>'
+      + nmGroup('八寶與島主', nmOpts(allNms.filter(({ nm }) => nm.category !== 'other'), true))
+      + Object.keys(NM_DATA).map(z => nmGroup(`${WQ_ZONE_NAME[z]}一般 NM`, nmOpts(allNms.filter(x => x.z === z && x.nm.category === 'other')))).join('');
     sel.addEventListener('change', () => {
       if (!sel.value) return;
       const [zone, c] = sel.value.split('|');
@@ -11384,7 +11407,7 @@ async function checkAndRecordAction(actionType) {
   }
   function fmtMinutes(sec) {
     const m = Math.max(1, Math.ceil(sec / 60));
-    return m < 60 ? `${m} 分` : `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}`;
+    return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
   }
   const condTimeText = (c) => (c.sec == null ? '—' : (c.on ? '剩 ' : '') + fmtMinutes(c.sec));
   const condIcon = (cond) => (cond === '夜晚' ? '<i>🌙</i>' : (WX_ICON[cond] ? `<img src="${WX_ICON[cond]}" alt="">` : ''));
@@ -11500,7 +11523,7 @@ async function checkAndRecordAction(actionType) {
     };
   }
 
-  // 所有倒數共用 fmtMinutes 的「1 小時 20 分」寫法
+  // 所有倒數共用 fmtMinutes 的「1h 20m」寫法
   function formatCooldown(ms) { return fmtMinutes(ms / 1000); }
   function formatSeconds(sec) { return sec <= 0 ? '已開始' : fmtMinutes(sec); }
 
@@ -12340,7 +12363,7 @@ async function checkAndRecordAction(actionType) {
       if (el.dataset.sig === sig) return;
       el.dataset.sig = sig;
       const row = (label, w, cls) => `<span class="${cls}"><small>${label}</small><img src="${WX_ICON[w] || ''}" alt=""><b>${w}</b></span>`;
-      el.innerHTML = row('現在', cur.weather, 'now') + row(`${min}分後`, next.weather, 'next');
+      el.innerHTML = row('現在', cur.weather, 'now') + row(`${min}m後`, next.weather, 'next');
     });
   }
 
