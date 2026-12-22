@@ -355,6 +355,29 @@ const WX_ICON = {
     color: var(--ink);
   }
 
+  /* 四島分頁的天氣 */
+  .zone-tab:has(.zt-wx) {
+    flex: 1 1 0; min-width: 0; padding: 7px 14px;
+    display: flex; align-items: center; justify-content: center; gap: 14px; text-align: left;
+  }
+  .zone-tab-custom, .zone-tab-ba { padding: 7px 16px; text-align: center; }
+  .zt-name .zh { display: block; margin: 0; white-space: nowrap; }
+  .zt-en { display: block; font-size: 11px; letter-spacing: 0.14em; }
+  .zt-wx { display: grid; gap: 2px; font-family: var(--font-cjk); letter-spacing: 0; white-space: nowrap; }
+  .zt-wx > span { display: grid; grid-template-columns: 3.4em 20px auto; align-items: center; justify-content: start; gap: 5px; }
+  .zt-wx small { font-size: 12px; font-weight: 400; color: var(--ink-faded); text-align: right; }
+  .zt-wx b { font-size: 15px; font-weight: 600; color: var(--ink-bright); }
+  .zt-wx img { width: 20px; height: 20px; display: block; }
+  .zt-wx .next b { font-size: 14px; font-weight: 400; color: var(--parchment-dim); }
+  .zt-wx .next img { width: 17px; height: 17px; margin: 0 1.5px; opacity: 0.8; }
+  @media (max-width: 1100px) {
+    .zone-tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
+    .zone-tab { border-bottom: 1px solid var(--border); }
+  }
+  @media (max-width: 800px) {
+    .zone-tabs { grid-template-columns: 1fr 1fr; }
+  }
+
   .zone-tab.active {
     color: var(--ink-bright);
   }
@@ -382,6 +405,8 @@ const WX_ICON = {
     0%, 100% { opacity: 0.85; transform: scale(1); }
     50% { opacity: 1; transform: scale(1.06); }
   }
+
+  .zone-tab:has(.zt-wx)[data-new="true"]::before { top: 0; left: 4px; right: auto; }
 
   /* Zone sub-tabs (current / old island) — appears only when old island data exists */
   .zone-subtabs {
@@ -1363,6 +1388,16 @@ const WX_ICON = {
   /* 確保多標籤垂直對齊（修正帕祖祖雙條件歪斜）*/
   .nm-conditions { align-items: center; }
   .condition-tag { vertical-align: middle; line-height: 1; }
+  .condition-tag.mob-tag { padding: 3px 11px; gap: 5px; align-items: center; }
+  /* 條件圖示加倒數，卡片與緊湊表共用 */
+  .cnd { display: inline-flex; vertical-align: middle; align-items: center; gap: 4px; line-height: 1; white-space: nowrap; }
+  .cnd img { width: 20px; height: 20px; display: block; }
+  .cnd i { font-style: normal; }
+  .cnd b { font-weight: 600; }
+  .cnd-t { font-style: normal; font-size: 13px; color: var(--parchment-dim); }
+  .cnd-t.on { color: #7fe89d; }
+  .nm-confirm-tag img { width: 18px; height: 18px; vertical-align: middle; }
+  .nm-confirm-tag i { font-style: normal; }
 
   /* === v2.6 對齊：卡片等高 + 各區塊固定高度，四張卡左右完全平衡 === */
   .nm-card {
@@ -2369,6 +2404,13 @@ const WX_ICON = {
     .nm-grid { grid-template-columns: 1fr; }
     .zone-tab { padding: 12px 14px; font-size: 12px; }
     .zone-tab .zh { font-size: 14px; }
+    .zone-tab:has(.zt-wx) { padding: 9px 2px; gap: 5px; }
+    .zt-name .zh { font-size: 13px; letter-spacing: 0; }
+    .zt-en { display: none; }
+    .zt-wx > span { grid-template-columns: 32px 16px auto; gap: 3px; }
+    .zt-wx small { font-size: 10px; }
+    .zt-wx b, .zt-wx .next b { font-size: 12px; }
+    .zt-wx img, .zt-wx .next img { width: 15px; height: 15px; margin: 0; }
   }
 
   /* confirm modal */
@@ -3474,6 +3516,46 @@ const WX_ICON = {
     border-bottom-color: var(--gold-deep);
   }
 
+  /* ============ 天氣查詢 ============ */
+  .modal.wq { max-width: 720px; width: 94%; max-height: 90vh; padding: 24px; display: flex; flex-direction: column; }
+  .wq-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .wq-head h3 { margin: 0; }
+  .wq-head .modal-btn { padding: 7px 14px; font-size: 13px; letter-spacing: 0.02em; white-space: nowrap; }
+  .wq-form { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 14px; align-items: center; }
+  .wq-label { font-size: 13px; color: var(--parchment-dim); white-space: nowrap; }
+  .wq-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .wq-chip, .wq-input { min-height: 34px; background: var(--bg-deep); border: 1px solid var(--border-light); color: var(--ink); font-family: var(--font-cjk); font-size: 14px; padding: 4px 11px; }
+  .wq-chip { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap; }
+  .wq-chip:hover { border-color: var(--gold); color: var(--gold-bright); }
+  .wq-chip.on { border-color: var(--gold); background: rgba(212,168,75,0.18); color: var(--gold-bright); }
+  .wq-chip img, .wq-hit img { width: 20px; height: 20px; }
+  .wq-input { min-width: 0; max-width: 100%; color-scheme: dark; }
+  .wq-chip:focus-visible, .wq-input:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 1px; }
+  .wq-seq { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--ink-faded); }
+  .wq-favs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .wq-favs:not(:empty) { margin-bottom: 12px; }
+  .wq-fav { display: inline-flex; }
+  .wq-fav .wq-chip + .wq-chip { border-left: 0; padding: 4px 9px; color: var(--ink-faded); }
+  .wq-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 14px 0 8px; font-size: 13px; color: var(--parchment-dim); }
+  .wq-bar .wq-chip { flex: none; }
+  .wq-results { flex: 1 1 auto; min-height: 150px; overflow-y: auto; border: 1px solid var(--border); color-scheme: dark; }
+  .wq-hit { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) auto; gap: 4px 12px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .wq-hit.on { background: rgba(95,214,131,0.12); }
+  .wq-when { color: var(--ink-bright); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .wq-hit small { display: block; font-size: 12px; font-weight: 400; color: var(--parchment-dim); margin-top: 2px; }
+  .wq-wx { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+  .wq-wx span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .wq-in { text-align: right; white-space: nowrap; }
+  .wq-hit.on .wq-in { color: #7fe89d; }
+  .wq-empty { padding: 24px 14px; text-align: center; color: var(--parchment-dim); font-size: 14px; line-height: 1.7; }
+  .wq-more { display: block; width: 100%; justify-content: center; border: 0; }
+  @media (max-width: 640px) {
+    .modal.wq { padding: 16px 14px; overflow-y: auto; }
+    .wq-results { flex: none; min-height: 0; overflow: visible; }
+    .wq-hit { grid-template-columns: minmax(0, 1fr) auto; }
+    .wq-wx { grid-column: 1 / -1; grid-row: 2; }
+  }
+
   /* ============ 24HR WEATHER FORECAST MODAL（單一同步滑條 + 時間對齊）============ */
   .weather-forecast-grid { display: block; }
   .wf-scroll { max-height: 64vh; overflow-y: auto; border: 1px solid var(--border); }
@@ -3726,8 +3808,8 @@ const WX_ICON = {
   .density-switch.compact .ds-knob{left:28px;}
   .nm-grid.compact{display:block;}
   .nm-table-c{width:100%;border-collapse:separate;border-spacing:0 4px;}
-  .nm-table-c thead th{font-size:13px;color:var(--ink-dim,#a8a48c);text-transform:none;letter-spacing:0.04em;text-align:left;padding:3px 14px;font-weight:700;}
-  .nm-table-c tbody td{padding:7px 14px;font-size:15px;vertical-align:middle;}
+  .nm-table-c thead th{font-size:13px;color:var(--ink-dim,#a8a48c);text-transform:none;letter-spacing:0.04em;text-align:left;padding:3px 10px;font-weight:700;white-space:nowrap;}
+  .nm-table-c tbody td{padding:4px 10px;font-size:15px;vertical-align:middle;}
   .nm-table-c tbody td:first-child{border-radius:4px 0 0 4px;}
   .nm-table-c tbody td:last-child{border-radius:0 4px 4px 0;}
   /* 整條依狀態染色（紅冷卻/黃等待/綠可觸發），與背景明顯區分 */
@@ -3739,31 +3821,39 @@ const WX_ICON = {
   .nm-table-c tbody tr.ready td:first-child{border-left:4px solid var(--ready);box-shadow:-2px 0 12px var(--ready-glow);}
   .nm-table-c tbody tr:hover td{filter:brightness(1.12);}
   .nm-table-c .cc-lv{font-family:var(--font-mono);color:var(--gold-bright);width:54px;font-size:14px;font-weight:700;}
-  .nm-table-c .cc-nm b{color:var(--ink-bright);font-size:16px;}
-  .nm-table-c .cc-nm .nk{display:inline-block;color:var(--gold);font-size:13px;margin-left:6px;}
-  .nm-table-c .cc-mob{color:var(--ink,#dcd3bd);}
+  .nm-table-c .cc-nm{line-height:1.2;}
+  .nm-table-c .cc-nm b{color:var(--ink-bright);font-size:16px;white-space:nowrap;margin-right:6px;}
+  .nm-table-c .cc-nm .nk{display:inline-block;color:var(--gold);font-size:13px;margin-right:6px;}
+  .nm-table-c .cc-mob{color:var(--ink,#dcd3bd);white-space:nowrap;}
+  .nm-table-c .cc-mob>*{vertical-align:middle;}
+  .nm-table-c .cc-mob .cnd{margin-left:8px;}
+  .cc-moblv{display:inline-block;font-family:var(--font-mono);font-size:11px;color:#a9adb8;border:1px solid #4a5060;padding:1px 5px;margin-right:6px;}
+  .nm-table-c .cc-condcell{color:var(--ink-bright);white-space:nowrap;}
+  .cc-who{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:112px;overflow-wrap:anywhere;font-size:12px;line-height:1.35;}
   .nm-table-c .cc-time{white-space:nowrap;font-family:var(--font-mono);font-weight:700;font-size:17px;}
   .nm-table-c tr.cd .cc-time{color:#ff8a72;}
   .nm-table-c tr.waiting .cc-time{color:#ffce6a;}
   .nm-table-c tr.ready .cc-time{color:#7fe89d;}
-  .nm-table-c .cc-pic{width:80px;padding:4px 0 4px 10px;}
-  .cc-pic img,.cc-pic .nm-mascot{display:block;width:80px;height:45px;object-fit:cover;}
+  .nm-table-c .cc-pic{width:64px;padding:4px 0 4px 10px;}
+  .cc-pic img,.cc-pic .nm-mascot{display:block;width:64px;height:36px;object-fit:cover;}
   .nm-banner .nm-mascot{display:block;height:100%;margin:0 auto;}
   .nm-confirm-img-slot .nm-mascot{display:block;width:100%;height:100%;}
-  .cc-kill{background:rgba(168,58,58,0.35);border:1px solid rgba(217,83,79,0.7);color:#f5c6bd;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font-cjk);margin-right:6px;}
+  .cc-kill{background:rgba(168,58,58,0.35);border:1px solid rgba(217,83,79,0.7);color:#f5c6bd;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font-cjk);}
   .cc-kill:hover{background:rgba(168,58,58,0.6);}
-  .nm-table-c .cc-cond{display:flex;align-items:center;gap:8px;}
-  .nm-table-c .cc-wx{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;color:var(--ink-bright);font-weight:600;}
-  .nm-table-c .cc-wx img{width:22px;height:22px;vertical-align:middle;}
   .cc-report{background:var(--gold-deep);color:#fff;border:none;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font-cjk);}
   .cc-report:hover{filter:brightness(1.15);}
-  .cc-act{white-space:nowrap;}
+  .cc-btns{display:grid;grid-template-columns:76px 76px 52px;gap:5px;}
+  .cc-btns button{margin:0;padding:7px 0;white-space:nowrap;}
+  .cc-btns .cc-report{grid-column:span 3;}
+  .cc-dead{background:none;border:1px solid var(--border);color:var(--ink-faded);font-size:12px;font-family:var(--font-cjk);}
   .cc-cancel{background:linear-gradient(135deg,rgba(120,60,60,0.5),rgba(80,40,40,0.4));border:1px solid rgba(200,90,80,0.5);color:#f0c0b0;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font-cjk);}
   .cc-cancel:hover:not(.locked){background:rgba(200,90,80,0.35);color:#fff;}
-  .cc-cancel.locked{opacity:0.5;cursor:not-allowed;}
+  .cc-cancel.locked,.cc-kill.locked{opacity:0.5;cursor:not-allowed;}
   .cc-fix{background:var(--bg-deep);border:1px solid var(--border-light);color:var(--ink-dim,#a8a48c);padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-cjk);margin-left:5px;}
   .cc-fix:hover{border-color:var(--gold);color:var(--gold-bright);}
   .cc-last{color:var(--ink-faded);font-size:13px;}
+  .nm-table-c td.cc-last{min-width:132px;}
+  .nm-table-c td.cc-time{min-width:108px;}
   .cc-zone{white-space:nowrap;color:var(--gold);font-size:13px;font-weight:600;}
   .zone-tab-custom .zh{color:var(--gold-bright);}
   .cc-map{background:var(--bg-deep);border:1px solid var(--border-light);color:var(--ink-dim,#a8a48c);padding:6px 9px;font-size:14px;cursor:pointer;}
@@ -3772,12 +3862,21 @@ const WX_ICON = {
   .cc-sortable:hover{color:var(--gold-bright);}
   .cc-th-in{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
   .cc-arrow{color:var(--gold);font-size:11px;}
-  /* 窄螢幕：緊湊表改為一列一張小卡 */
-  @media (max-width: 860px){
+  /* 寬度不足時先收起別名與上次回報，再窄就改為一列一張小卡 */
+  @media (min-width:1241px) and (max-width:1400px){
+    .nm-table-c tbody td,.nm-table-c thead th{padding-left:5px;padding-right:5px;}
+    .nm-table-c td.cc-last{min-width:122px;}
+    .nm-table-c td.cc-time{min-width:98px;}
+  }
+  @media (min-width:1121px) and (max-width:1240px){
+    .nm-table-c .cc-nm .nk,.nm-table-c .cc-last{display:none;}
+    .nm-table-c tbody td{padding-left:6px;padding-right:6px;}
+  }
+  @media (max-width: 1120px){
     .nm-table-c,.nm-table-c thead,.nm-table-c tbody{display:block;}
     .nm-table-c thead tr{display:flex;}
     .nm-table-c thead th:not(.cc-sortable){display:none;}
-    .nm-table-c tbody tr{display:grid;grid-template-columns:80px minmax(0,1fr) auto;grid-template-areas:"pic nm time" "pic mob map" "cond cond last" "act act act";gap:6px 10px;align-items:center;margin-bottom:8px;padding:10px;border:1px solid var(--border);border-left-width:4px;border-radius:4px;}
+    .nm-table-c tbody tr{display:grid;grid-template-columns:80px minmax(0,1fr) auto;grid-template-areas:"pic nm time" "pic mob map" "cond cond cond" "last last last" "act act act";gap:6px 10px;align-items:center;margin-bottom:8px;padding:10px;border:1px solid var(--border);border-left-width:4px;border-radius:4px;}
     .nm-table-c tbody tr td{display:block;width:auto;padding:0;background:none !important;border:none !important;box-shadow:none !important;}
     .nm-table-c tbody tr.cd{background:rgba(232,105,74,0.16);border-color:rgba(232,105,74,0.4);border-left-color:var(--cooldown);}
     .nm-table-c tbody tr.waiting{background:rgba(232,184,74,0.15);border-color:rgba(232,184,74,0.4);border-left-color:var(--waiting);}
@@ -3788,13 +3887,19 @@ const WX_ICON = {
     .nm-table-c tbody .cc-zone{align-self:start;}
     .nm-table-c tbody .cc-nm{grid-area:nm;}
     .nm-table-c tbody .cc-time{grid-area:time;text-align:right;}
-    .nm-table-c tbody .cc-mob{grid-area:mob;font-size:13px;}
+    .nm-table-c tbody .cc-mob{grid-area:mob;font-size:13px;white-space:normal;}
+    .cc-pic img,.cc-pic .nm-mascot{width:80px;height:45px;}
     .nm-table-c tbody .cc-mapcell{grid-area:map;text-align:right;}
     .nm-table-c tbody .cc-condcell{grid-area:cond;}
-    .nm-table-c tbody .cc-last{grid-area:last;text-align:right;}
+    .nm-table-c tbody .cc-last{grid-area:last;}
+    .nm-table-c tbody tr .cc-last.none,.nm-table-c tbody tr .cc-condcell:empty{display:none;}
+    .cc-who{display:inline;max-width:none;}
+    .cc-who br{display:none;}
+    .nm-table-c tbody td.cc-last,.nm-table-c tbody td.cc-time{min-width:0;}
     .nm-table-c tbody .cc-last::before{content:'上次回報 ';}
-    .nm-table-c tbody .cc-act{grid-area:act;display:flex;gap:6px;}
-    .nm-table-c tbody .cc-act button{flex:1;margin:0;min-height:40px;}
+    .nm-table-c tbody .cc-act{grid-area:act;}
+    .cc-btns{grid-template-columns:1fr 1fr .7fr;}
+    .cc-btns button{min-height:40px;}
   }
 </style>
 </head>
@@ -3888,12 +3993,12 @@ const WX_ICON = {
 	
 <!-- ZONE TABS -->
   <nav class="zone-tabs" id="zoneTabs">
-    <button class="zone-tab active" data-zone="anemos"><span class="zh">常風之地</span>Anemos</button>
-    <button class="zone-tab" data-zone="pagos"><span class="zh">恆冰之地</span>Pagos</button>
-    <button class="zone-tab" data-zone="pyros"><span class="zh">湧火之地</span>Pyros</button>
-    <button class="zone-tab" data-zone="hydatos"><span class="zh">豐水之地</span>Hydatos</button>
-    <button class="zone-tab zone-tab-custom" data-zone="custom"><span class="zh">自定義追蹤</span>Custom</button>
-    <button class="zone-tab zone-tab-ba locked" data-zone="ba" id="zoneTabBa"><span class="zh">兵武塔</span>BA</button>
+    <button class="zone-tab active" data-zone="anemos"><span class="zt-name"><span class="zh">常風之地</span><span class="zt-en">Anemos</span></span><span class="zt-wx" data-wx="anemos"></span></button>
+    <button class="zone-tab" data-zone="pagos"><span class="zt-name"><span class="zh">恆冰之地</span><span class="zt-en">Pagos</span></span><span class="zt-wx" data-wx="pagos"></span></button>
+    <button class="zone-tab" data-zone="pyros"><span class="zt-name"><span class="zh">湧火之地</span><span class="zt-en">Pyros</span></span><span class="zt-wx" data-wx="pyros"></span></button>
+    <button class="zone-tab" data-zone="hydatos"><span class="zt-name"><span class="zh">豐水之地</span><span class="zt-en">Hydatos</span></span><span class="zt-wx" data-wx="hydatos"></span></button>
+    <button class="zone-tab zone-tab-custom" data-zone="custom"><span class="zt-name"><span class="zh">自定義追蹤</span><span class="zt-en">Custom</span></span></button>
+    <button class="zone-tab zone-tab-ba locked" data-zone="ba" id="zoneTabBa"><span class="zt-name"><span class="zh">兵武塔</span><span class="zt-en">BA</span></span></button>
   </nav>
 
   <!-- Sub-tabs: current island / old island (only visible if old-island data exists for active zone) -->
@@ -4626,6 +4731,43 @@ const WX_ICON = {
 
     <div class="modal-actions" style="margin-top: 18px;">
       <button class="modal-btn primary" id="soundSettingsClose">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- 天氣查詢 -->
+<div class="modal-backdrop" id="weatherQueryBackdrop">
+  <div class="modal wq" role="dialog" aria-labelledby="wqTitle">
+    <div class="wq-head">
+      <h3 id="wqTitle">☁ 天氣查詢</h3>
+      <button class="modal-btn" id="wqOpen24h">24 小時預報</button>
+    </div>
+    <div class="wq-favs" id="wqFavs"></div>
+    <div class="wq-form">
+      <label class="wq-label" for="wqNm">NM</label>
+      <select class="wq-input" id="wqNm"></select>
+      <span class="wq-label">島嶼</span>
+      <div class="wq-chips" id="wqZones"></div>
+      <span class="wq-label">天氣</span>
+      <div>
+        <div class="wq-chips" id="wqWeathers"></div>
+        <div class="wq-seq" id="wqSeq"></div>
+      </div>
+      <span class="wq-label">時段</span>
+      <div class="wq-chips" id="wqTimes"></div>
+      <label class="wq-label" for="wqFrom">起始時間</label>
+      <div class="wq-chips">
+        <input class="wq-input" id="wqFrom" type="datetime-local">
+        <button class="wq-chip" id="wqNow">現在</button>
+      </div>
+    </div>
+    <div class="wq-bar">
+      <span id="wqSummary"></span>
+      <button class="wq-chip" id="wqFavBtn"></button>
+    </div>
+    <div class="wq-results" id="wqResults"></div>
+    <div class="modal-actions" style="margin-top: 14px;">
+      <button class="modal-btn primary" id="wqClose">關閉</button>
     </div>
   </div>
 </div>
@@ -9633,6 +9775,219 @@ async function processAuthCallback() {
     grid.innerHTML = `<div class="wf-scroll"><table class="wf-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
   }
 
+  /* ----------- 天氣查詢 ----------- */
+  const WQ_YEAR_SEC = 365 * 86400;
+  const WQ_PAGE = 20;
+  const WQ_MAX_SEQ = 6;
+  const WQ_FAV_KEY = 'wxQueryFavs';
+  const WQ_ZONE_NAME = { anemos: '常風', pagos: '恆冰', pyros: '湧火', hydatos: '豐水' };
+  const WQ_TIMES = { all: '不限', night: '夜晚', day: '白天' };
+  // seq 的 '*' 代表任何天氣；from 為 null 代表從現在開始
+  let wq = { zone: null, seq: [], time: 'all', from: null };
+  let wqIter = null;
+
+  // [a, b) 內的夜晚或白天時段。一個艾歐傑亞日為 4200 秒，夜晚為 18:00 到隔天 06:00
+  function wqTimeSpans(time, a, b) {
+    const DAY = 4200, offset = time === 'night' ? 18 * 175 : 6 * 175, len = 12 * 175;
+    const out = [];
+    for (let s = Math.floor((a - offset) / DAY) * DAY + offset; s < b; s += DAY) {
+      const x = Math.max(a, s), y = Math.min(b, s + len);
+      if (x < y) out.push([x, y]);
+    }
+    return out;
+  }
+
+  // 從 from 往後最多找一年，依時間逐筆產生 { start, end, weathers, spans }
+  function* wqSearch({ zone, seq, time }, from) {
+    const W = WEATHER_WINDOW_SEC, limit = from + WQ_YEAR_SEC;
+    const at = (t) => getWeatherForChance(zone, calculateWeatherChance(t));
+    const ws0 = getCurrentWeatherWindowStart(from);
+    const any = seq.every(w => w === '*');
+    const withSpans = (hit) => {
+      if (time === 'all') return hit;
+      hit.spans = wqTimeSpans(time, hit.start, hit.end).filter(([, e]) => e > from);
+      return hit.spans.length ? hit : null;
+    };
+    if (any && time !== 'all') {
+      for (const [a, b] of wqTimeSpans(time, ws0 - 4200, limit)) {
+        const full = wqTimeSpans(time, a - 4200, b + 4200).find(([x, y]) => x <= a && y >= b);
+        if (b > from && full[0] === a) yield { start: a, end: b, weathers: [], spans: null };
+      }
+      return;
+    }
+    if (any) {
+      for (let t = ws0; t < limit; t += W) yield { start: t, end: t + W, weathers: [at(t)] };
+      return;
+    }
+    if (seq.every(w => w === seq[0])) {
+      // 同一種天氣，把相連的時段合併成一筆
+      let t = ws0;
+      while (at(t) === seq[0] && at(t - W) === seq[0]) t -= W;
+      while (t < limit) {
+        let n = 0;
+        while (at(t + n * W) === seq[0]) n++;
+        if (n >= seq.length) {
+          const hit = withSpans({ start: t, end: t + n * W, weathers: Array(n).fill(seq[0]) });
+          if (hit && hit.end > from) yield hit;
+        }
+        t += (n || 1) * W;
+      }
+      return;
+    }
+    for (let t = ws0 - (seq.length - 1) * W; t < limit; t += W) {
+      if (!seq.every((w, i) => w === '*' || at(t + i * W) === w)) continue;
+      const hit = withSpans({ start: t, end: t + seq.length * W, weathers: seq.map((_, i) => at(t + i * W)) });
+      if (hit) yield hit;
+    }
+  }
+
+  function wqDate(sec, withDay) {
+    const d = new Date(sec * 1000);
+    if (!withDay) return fmtHM(d);
+    const year = d.getFullYear() !== new Date().getFullYear() ? `${d.getFullYear()}/` : '';
+    return `${year}${d.getMonth() + 1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）${fmtHM(d)}`;
+  }
+  function wqRange(a, b) {
+    const sameDay = new Date(a * 1000).toDateString() === new Date(b * 1000).toDateString();
+    return `${wqDate(a, true)} – ${wqDate(b, !sameDay)}`;
+  }
+  function wqUntil(sec) {
+    const h = Math.floor(sec / 3600);
+    if (h < 24) return `${fmtMinutes(sec)}後`;
+    return `${Math.floor(h / 24)} 天${h % 24 ? ` ${h % 24} 小時` : ''}後`;
+  }
+  const wqWxHtml = (w) => `<span>${w === '*' ? '' : condIcon(w)}${w === '*' ? '任何' : w}</span>`;
+
+  function wqHitHtml(hit) {
+    const now = Date.now() / 1000;
+    const on = hit.start <= now && now < hit.end;
+    const spans = hit.spans ? `<small>${WQ_TIMES[wq.time]} ${hit.spans.map(([a, b]) => `${wqDate(a)} – ${wqDate(b)}`).join('、')}</small>` : '';
+    const wx = hit.weathers.length ? hit.weathers.map(wqWxHtml).join('<i>→</i>') : (wq.time === 'night' ? '<span>🌙 夜晚</span>' : '<span>☀ 白天</span>');
+    const eta = on ? `剩 ${fmtMinutes(hit.end - now)}` : (hit.end <= now ? '已結束' : wqUntil(hit.start - now));
+    return `<div class="wq-hit${on ? ' on' : ''}">
+      <div class="wq-when">${wqRange(hit.start, hit.end)}${spans}</div>
+      <div class="wq-wx">${wx}</div>
+      <div class="wq-in">${eta}<small>共 ${fmtMinutes(Math.round((hit.end - hit.start) / 60) * 60)}</small></div>
+    </div>`;
+  }
+  function wqLoadMore() {
+    const box = document.getElementById('wqResults');
+    box.querySelector('.wq-more')?.remove();
+    let html = '', n = 0, done = false;
+    while (n < WQ_PAGE) {
+      const { value, done: end } = wqIter.next();
+      if (end) { done = true; break; }
+      html += wqHitHtml(value); n++;
+    }
+    if (!done) html += '<button class="wq-chip wq-more">載入更多</button>';
+    else if (!n && !box.children.length) html = '<div class="wq-empty">從起始時間往後一年內，沒有符合這組條件的時段。<br>可以減少連續天氣的段數，或把時段改成不限。</div>';
+    box.insertAdjacentHTML('beforeend', html);
+    box.querySelector('.wq-more')?.addEventListener('click', wqLoadMore);
+  }
+
+  function wqGetFavs() {
+    try {
+      const v = JSON.parse(localStorage.getItem(WQ_FAV_KEY));
+      return Array.isArray(v) ? v.filter(f => f && WEATHER_RATES[f.zone] && Array.isArray(f.seq) && WQ_TIMES[f.time]
+        && f.seq.every(w => w === '*' || WEATHER_RATES[f.zone].some(([, x]) => x === w))) : [];
+    } catch (e) { return []; }
+  }
+  const wqKey = (f) => `${f.zone}|${f.seq.join(',')}|${f.time}`;
+  function wqSaveFavs(list) {
+    try { localStorage.setItem(WQ_FAV_KEY, JSON.stringify(list)); return true; } catch (e) { return false; }
+  }
+  // 條件的文字摘要，連續相同的天氣寫成「打雷 ×3」
+  function wqLabel(f) {
+    const runs = [];
+    f.seq.forEach(w => { const last = runs[runs.length - 1]; if (last && last.w === w) last.n++; else runs.push({ w, n: 1 }); });
+    const wx = runs.map(({ w, n }) => `${w === '*' ? '任何' : w}${n > 1 ? ` ×${n}` : ''}`).join(' → ');
+    return [WQ_ZONE_NAME[f.zone], wx, f.time === 'all' ? '' : WQ_TIMES[f.time]].filter(Boolean).join(' ');
+  }
+
+  function wqRender() {
+    const $ = (id) => document.getElementById(id);
+    const chip = (key, val, on, inner) => `<button class="wq-chip${on ? ' on' : ''}" data-${key}="${val}" aria-pressed="${on}">${inner}</button>`;
+    $('wqZones').innerHTML = Object.entries(WQ_ZONE_NAME).map(([z, n]) => chip('z', z, z === wq.zone, n)).join('');
+    $('wqTimes').innerHTML = Object.entries(WQ_TIMES).map(([t, n]) => chip('t', t, t === wq.time, n)).join('');
+    const full = wq.seq.length >= WQ_MAX_SEQ;
+    $('wqWeathers').innerHTML = [...WEATHER_RATES[wq.zone].map(([, w]) => w), '*']
+      .map(w => `<button class="wq-chip" data-w="${w}"${full ? ' disabled' : ''}>${w === '*' ? '任何' : condIcon(w) + w}</button>`).join('');
+    $('wqSeq').innerHTML = wq.seq.length
+      ? wq.seq.map((w, i) => `<button class="wq-chip on" data-i="${i}" title="移除這一段">${w === '*' ? '任何' : condIcon(w) + w} ×</button>`).join('<span>→</span>') + '<button class="wq-chip" data-i="all">清除</button>'
+      : '<span>依序點選天氣，例如點三次打雷就是連續三段打雷。</span>';
+    const favs = wqGetFavs(), cur = wqKey(wq), faved = favs.some(f => wqKey(f) === cur);
+    $('wqFavs').innerHTML = favs.map((f, i) => `<span class="wq-fav"><button class="wq-chip${wqKey(f) === cur ? ' on' : ''}" data-f="${i}">★ ${wqLabel(f)}</button><button class="wq-chip" data-d="${i}" title="移除最愛" aria-label="移除最愛 ${wqLabel(f)}">×</button></span>`).join('');
+    const empty = !wq.seq.length && wq.time === 'all';
+    $('wqFavBtn').style.display = empty ? 'none' : '';
+    $('wqFavBtn').textContent = faved ? '★ 已在最愛' : '☆ 加入最愛';
+    $('wqFavBtn').classList.toggle('on', faved);
+    $('wqSummary').textContent = empty ? `${WQ_ZONE_NAME[wq.zone]}接下來的天氣` : wqLabel(wq);
+    $('wqFrom').value = wq.from ? new Date(wq.from * 1000 - new Date(wq.from * 1000).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
+    $('wqNow').classList.toggle('on', !wq.from);
+    const box = $('wqResults');
+    box.innerHTML = '';
+    box.scrollTop = 0;
+    wqIter = wqSearch(wq, wq.from || Math.floor(Date.now() / 1000));
+    wqLoadMore();
+  }
+
+  function openWeatherQuery() {
+    if (!wq.zone) wq.zone = WEATHER_RATES[activeZone] ? activeZone : 'anemos';
+    wqRender();
+    document.getElementById('weatherQueryBackdrop').classList.add('active');
+  }
+
+  function wireWeatherQuery() {
+    const $ = (id) => document.getElementById(id);
+    const bd = $('weatherQueryBackdrop');
+    if (!bd) return;
+    const sel = $('wqNm');
+    sel.innerHTML = '<option value="">選擇 NM 帶入條件</option>' + Object.entries(NM_DATA).map(([z, d]) => {
+      const opts = [...d.nms].sort((a, b) => a.level - b.level).flatMap(nm => [
+        ...nmConds(nm).map(c => [c, `Lv${nm.level} ${nm.name}（${c}）`]),
+        ...mobConds(nm).map(c => [c, `Lv${nm.level} ${nm.name}（觸發怪 ${c}）`]),
+      ]).map(([c, t]) => `<option value="${z}|${c}">${t}</option>`).join('');
+      return opts ? `<optgroup label="${WQ_ZONE_NAME[z]}">${opts}</optgroup>` : '';
+    }).join('');
+    sel.addEventListener('change', () => {
+      if (!sel.value) return;
+      const [zone, c] = sel.value.split('|');
+      wq = { ...wq, zone, seq: c === '夜晚' ? [] : [c], time: c === '夜晚' ? 'night' : 'all' };
+      wqRender();
+    });
+    const change = (patch) => { sel.value = ''; Object.assign(wq, patch); wqRender(); };
+    bd.addEventListener('click', (e) => {
+      if (e.target === bd) { bd.classList.remove('active'); return; }
+      const b = e.target.closest('.wq-chip');
+      if (!b) return;
+      const d = b.dataset;
+      if (d.z) {
+        // 換島時保留該島也會出現的天氣
+        const has = (w) => w === '*' || WEATHER_RATES[d.z].some(([, x]) => x === w);
+        change({ zone: d.z, seq: wq.seq.every(has) ? wq.seq : [] });
+      } else if (d.t) change({ time: d.t });
+      else if (d.w) change({ seq: [...wq.seq, d.w] });
+      else if (d.i) change({ seq: d.i === 'all' ? [] : wq.seq.filter((_, i) => i !== Number(d.i)) });
+      else if (d.f) { const f = wqGetFavs()[d.f]; if (f) change({ zone: f.zone, seq: [...f.seq], time: f.time }); }
+      else if (d.d) { wqSaveFavs(wqGetFavs().filter((_, i) => i !== Number(d.d))); wqRender(); }
+    });
+    $('wqFavBtn').addEventListener('click', () => {
+      const favs = wqGetFavs(), key = wqKey(wq);
+      const next = favs.filter(f => wqKey(f) !== key);
+      if (next.length === favs.length) next.push({ zone: wq.zone, seq: wq.seq, time: wq.time });
+      if (wqSaveFavs(next)) wqRender();
+      else $('wqSummary').textContent = '瀏覽器目前不允許儲存資料，無法加入最愛。';
+    });
+    $('wqFrom').addEventListener('change', (e) => {
+      const t = new Date(e.target.value).getTime();
+      wq.from = Number.isFinite(t) ? Math.floor(t / 1000) : null;
+      wqRender();
+    });
+    $('wqNow').addEventListener('click', () => { wq.from = null; wqRender(); });
+    $('wqOpen24h').addEventListener('click', openWeatherForecast);
+    $('wqClose').addEventListener('click', () => bd.classList.remove('active'));
+  }
+
   function openWeatherForecast() {
     buildWeatherForecast24h();
     document.getElementById('weatherForecastBackdrop')?.classList.add('active');
@@ -9641,8 +9996,9 @@ async function processAuthCallback() {
   function wireWeatherForecast() {
     const wc = document.getElementById('weatherCard');
     if (wc) {
-      wc.addEventListener('click', openWeatherForecast);
+      wc.addEventListener('click', openWeatherQuery);
     }
+    wireWeatherQuery();
     const bd = document.getElementById('weatherForecastBackdrop');
     const close = document.getElementById('weatherForecastClose');
     if (close) close.addEventListener('click', () => bd?.classList.remove('active'));
@@ -10827,35 +11183,19 @@ async function checkAndRecordAction(actionType) {
   // If current weather IS the target, endsIn merges consecutive same-weather windows
   // (e.g. current 薄霧 with 2m left + next window is also 薄霧 → endsIn = 22m, not 2m).
   function findNextWeather(zone, targetWeather) {
-    const forecast = getWeatherForecast(zone, 50);
+    const WINDOW = 1400;
+    const MAX_WINDOWS = 2000; // 約 32 天。恆冰的暴雪最長會隔將近 23 小時，範圍要留足
     const nowSec = Math.floor(Date.now() / 1000);
-    const cur = forecast[0];
-    if (cur.weather === targetWeather) {
+    const ws0 = getCurrentWeatherWindowStart(nowSec);
+    const matches = (i) => getWeatherForChance(zone, calculateWeatherChance(ws0 + i * WINDOW)) === targetWeather;
+    let i = 0;
+    if (matches(0)) {
       // Merge consecutive same-weather windows
-      let endsAt = cur.end;
-      for (let i = 1; i < forecast.length; i++) {
-        if (forecast[i].weather === targetWeather) {
-          endsAt = forecast[i].end;
-        } else {
-          break;
-        }
-      }
-      return {
-        isCurrent: true,
-        endsIn: endsAt - nowSec,
-        startsIn: 0,
-      };
+      while (i < MAX_WINDOWS && matches(i)) i++;
+      return { isCurrent: true, endsIn: ws0 + i * WINDOW - nowSec, startsIn: 0 };
     }
-    for (let i = 1; i < forecast.length; i++) {
-      if (forecast[i].weather === targetWeather) {
-        return {
-          isCurrent: false,
-          startsIn: forecast[i].start - nowSec,
-          endsIn: 0,
-        };
-      }
-    }
-    return null;
+    while (i < MAX_WINDOWS && !matches(i)) i++;
+    return i < MAX_WINDOWS ? { isCurrent: false, startsIn: ws0 + i * WINDOW - nowSec, endsIn: 0 } : null;
   }
 
   /* ----------- EORZEA TIME ----------- */
@@ -11028,7 +11368,43 @@ async function checkAndRecordAction(actionType) {
   }
 
   /* ----------- BUSINESS LOGIC ----------- */
-  // 從 fromSec 起，找第一個同時符合該 NM 天氣與夜晚條件的時刻（秒）；找不到回 null。
+  // 條件分成觸發怪與 NM 本體兩種（依灰機 wiki 資料核對）。夜晚一律是觸發怪的出現條件，
+  // 天氣多半屬於 NM 本體，以下三隻例外，天氣是觸發怪的出現條件。
+  const MOB_WEATHER_NMS = new Set(['o_anemos_7_2923', 'o_pagos_24_9984', 'o_pyros_36_3335']); // 哲罕南、安娜波、佛勞洛斯
+  const mobConds = (nm) => [nm.timeReq, MOB_WEATHER_NMS.has(nm.id) ? nm.weather : null].filter(Boolean);
+  const nmConds = (nm) => (nm.weather && !MOB_WEATHER_NMS.has(nm.id) ? [nm.weather] : []);
+  // NM 本體有條件時以本體為準，玩家可以提前刷觸發怪；本體沒有條件時，改看觸發怪的條件。
+  const needsNight = (nm) => nm.timeReq === '夜晚' && !nmConds(nm).length;
+
+  // 單一條件（天氣或夜晚）目前是否符合，以及距離結束或開始的秒數
+  function condState(zone, cond) {
+    if (cond === '夜晚') { const n = getNightInfo(); return { on: n.isNight, sec: n.secondsUntilTransition }; }
+    const w = findNextWeather(zone, cond);
+    return w ? { on: w.isCurrent, sec: w.isCurrent ? w.endsIn : w.startsIn } : { on: false, sec: null };
+  }
+  function fmtMinutes(sec) {
+    const m = Math.max(1, Math.ceil(sec / 60));
+    return m < 60 ? `${m} 分` : `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}`;
+  }
+  const condTimeText = (c) => (c.sec == null ? '—' : (c.on ? '剩 ' : '') + fmtMinutes(c.sec));
+  const condIcon = (cond) => (cond === '夜晚' ? '<i>🌙</i>' : (WX_ICON[cond] ? `<img src="${WX_ICON[cond]}" alt="">` : ''));
+  // 條件圖示加倒數。倒數由 updateCondTimes 每秒更新
+  function condHtml(zone, cond, showName) {
+    const c = condState(zone, cond);
+    return `<span class="cnd" title="${cond}">${condIcon(cond)}${showName ? `<b>${cond}</b>` : ''}<em class="cnd-t${c.on ? ' on' : ''}" data-cond="${cond}" data-cz="${zone}">${condTimeText(c)}</em></span>`;
+  }
+  function updateCondTimes() {
+    const cache = {};
+    document.querySelectorAll('.cnd-t').forEach(el => {
+      const key = el.dataset.cz + el.dataset.cond;
+      const c = cache[key] || (cache[key] = condState(el.dataset.cz, el.dataset.cond));
+      const t = condTimeText(c);
+      if (el.textContent !== t) el.textContent = t;
+      el.classList.toggle('on', c.on);
+    });
+  }
+
+  // 從 fromSec 起，找第一個符合該 NM 觸發條件的時刻（秒）；找不到回 null。
   // 天氣視窗固定 1400 秒，起點為 ET 0:00／8:00／16:00；夜晚為 ET 18:00–06:00。
   function conditionReadyAtFrom(zone, nm, fromSec) {
     const WINDOW = 1400, EH = 175;
@@ -11037,7 +11413,7 @@ async function checkAndRecordAction(actionType) {
       const s = ws0 + i * WINDOW;
       if (nm.weather && getWeatherForChance(zone, calculateWeatherChance(s)) !== nm.weather) continue;
       let a = s, b = s + WINDOW;
-      if (nm.timeReq === '夜晚') {
+      if (needsNight(nm)) {
         const hour = Math.round(s / EH) % 24;
         if (hour === 8) continue;            // 08:00–16:00 全為白天
         if (hour === 0) b = s + 6 * EH;      // 00:00–06:00 為夜晚
@@ -11055,13 +11431,13 @@ async function checkAndRecordAction(actionType) {
     if (info.status === 'cooldown') {
       const waitCond = info.effectiveReadyAt > info.cooldownEndsAt;
       const ms = waitCond ? info.effectiveMsRemaining : info.cooldownMsRemaining;
-      return { cls: 'cd', label: '冷卻中', text: formatCooldown(ms), sortSecs: ms / 1000, waitCond };
+      return { cls: 'cd', label: '冷卻中', text: formatCooldown(ms), readyAt: waitCond ? info.effectiveReadyAt : info.cooldownEndsAt, waitCond };
     }
     if (info.status === 'waiting') {
       const sec = info.effectiveReadyAt ? info.effectiveMsRemaining / 1000 : null;
-      return { cls: 'waiting', label: '等待條件', text: sec != null ? formatSeconds(sec) : '—', sortSecs: sec != null ? sec : Infinity, waitCond: false };
+      return { cls: 'waiting', label: '等待條件', text: sec != null ? formatSeconds(sec) : '—', readyAt: info.effectiveReadyAt || Infinity, waitCond: false };
     }
-    return { cls: 'ready', label: '可以觸發', text: '', sortSecs: 0, waitCond: false };
+    return { cls: 'ready', label: '可以觸發', text: '', readyAt: 0, waitCond: false };
   }
 
   // For a given NM, return { status, secondsRemaining, weatherInfo, nightInfo }
@@ -11087,10 +11463,10 @@ async function checkAndRecordAction(actionType) {
       weatherSatisfied = w && w.isCurrent;
     }
 
-    // Night check (only Louhi)
+    // Night check
     let nightSatisfied = true;
     let nightInfo = null;
-    if (nm.timeReq === '夜晚') {
+    if (needsNight(nm)) {
       nightInfo = getNightInfo();
       nightSatisfied = nightInfo.isNight;
     }
@@ -11103,7 +11479,7 @@ async function checkAndRecordAction(actionType) {
     // 有天氣或夜晚限制的 NM，計算「冷卻結束後第一個符合條件的時刻」。不影響 status 判定。
     let effectiveReadyAt = cooldownEndsAt;
     let effectiveMsRemaining = cooldownMsRemaining;
-    if (nm.weather || nm.timeReq === '夜晚') {
+    if (nm.weather || needsNight(nm)) {
       const fromMs = Math.max(cooldownEndsAt, now);
       const effSec = conditionReadyAtFrom(zone, nm, fromMs / 1000);
       effectiveReadyAt = effSec != null ? effSec * 1000 : (onCooldown ? cooldownEndsAt : 0);
@@ -11210,14 +11586,11 @@ async function checkAndRecordAction(actionType) {
 
   function renderCardInner(nm) {
     const isOther = nm.category === 'other';
-    // condition tags（改用去背天氣 icon）
-    let conds = '';
-    if (nm.weather) {
-      const ic = (typeof WX_ICON !== 'undefined' && WX_ICON[nm.weather]) ? `<img src="${WX_ICON[nm.weather]}" alt="${nm.weather}">` : '<span class="icon">❅</span>';
-      conds += `<span class="condition-tag wx-tag">${ic}${nm.weather}</span>`;
-    }
-    if (nm.timeReq) conds += `<span class="condition-tag night-tag"><span class="icon">☾</span>${nm.timeReq}</span>`;
-    if (!nm.weather && !nm.timeReq) conds += `<span class="condition-tag no-condition">無條件限制</span>`;
+    // 條件標籤，NM 本體與觸發怪分開標示
+    const zone = findZoneOfNm(nm.id);
+    const conds = nmConds(nm).map(c => `<span class="condition-tag wx-tag">${condHtml(zone, c, true)}</span>`).join('')
+      + mobConds(nm).map(c => `<span class="condition-tag mob-tag">觸發怪 ${condHtml(zone, c, true)}</span>`).join('')
+      || '<span class="condition-tag no-condition">無條件限制</span>';
 
     const banner = `<div class="nm-banner">${nmBannerHtml(nm)}<span class="lv-badge">LV<span class="n">${nm.level}</span></span></div>`;
 
@@ -11226,7 +11599,7 @@ async function checkAndRecordAction(actionType) {
       <div class="nm-header">
         <div class="nm-name-block">
           <div class="nm-name">${nm.name}<span class="nickname">${nm.nickname}</span></div>
-          <div class="nm-meta">${isOther ? `觸發怪 ${nm.mob || '—'}` : `<span class="en">${nm.en}</span> · ${nm.fate}`}</div>
+          <div class="nm-meta">${isOther ? `觸發怪 ${nm.mob ? `Lv${nm.level + 5} ${nm.mob}` : '—'}` : `<span class="en">${nm.en}</span> · ${nm.fate}`}</div>
         </div>
       </div>
       <div class="nm-conditions">${conds}</div>
@@ -11516,13 +11889,11 @@ async function checkAndRecordAction(actionType) {
         const conditionSatisfied = (() => {
           if (!hasCondition) return true;
           if (nm.weather && !(info.weatherInfo && info.weatherInfo.isCurrent)) return false;
-          if (nm.timeReq === '夜晚' && !(info.nightInfo && info.nightInfo.isNight)) return false;
+          if (needsNight(nm) && !(info.nightInfo && info.nightInfo.isNight)) return false;
           return true;
         })();
 
-        // Time until ALL unmet conditions are satisfied.
-        // For multi-condition NMs (e.g. PZZ = 強風 + 夜晚), we need BOTH satisfied,
-        // so take the LATEST (Math.max) — not earliest.
+        // Time until the unmet condition is satisfied.
         const conditionStartsInMs = (() => {
           if (!hasCondition) return 0;
           if (conditionSatisfied) return 0;
@@ -11530,7 +11901,7 @@ async function checkAndRecordAction(actionType) {
           if (nm.weather && info.weatherInfo && !info.weatherInfo.isCurrent) {
             latestMs = Math.max(latestMs, info.weatherInfo.startsIn * 1000);
           }
-          if (nm.timeReq === '夜晚' && info.nightInfo && !info.nightInfo.isNight) {
+          if (needsNight(nm) && info.nightInfo && !info.nightInfo.isNight) {
             latestMs = Math.max(latestMs, info.nightInfo.secondsUntilTransition * 1000);
           }
           return latestMs || Infinity;
@@ -11567,7 +11938,7 @@ async function checkAndRecordAction(actionType) {
               triggerInMs = conditionStartsInMs;
               const labels = [];
               if (nm.weather && !(info.weatherInfo && info.weatherInfo.isCurrent)) labels.push(nm.weather);
-              if (nm.timeReq === '夜晚' && !(info.nightInfo && info.nightInfo.isNight)) labels.push('夜晚');
+              if (needsNight(nm) && !(info.nightInfo && info.nightInfo.isNight)) labels.push('夜晚');
               reasonLabel = labels.join(' + ') || nm.weather || '夜晚';
             }
           } else {
@@ -11582,7 +11953,7 @@ async function checkAndRecordAction(actionType) {
               } else {
                 const labels = [];
                 if (nm.weather && !(info.weatherInfo && info.weatherInfo.isCurrent)) labels.push(nm.weather);
-                if (nm.timeReq === '夜晚' && !(info.nightInfo && info.nightInfo.isNight)) labels.push('夜晚');
+                if (needsNight(nm) && !(info.nightInfo && info.nightInfo.isNight)) labels.push('夜晚');
                 reasonLabel = labels.join(' + ') || nm.weather || '夜晚';
               }
             }
@@ -11598,7 +11969,7 @@ async function checkAndRecordAction(actionType) {
             if (nm.weather && info.weatherInfo && info.weatherInfo.isCurrent) {
               remainings.push(info.weatherInfo.endsIn);
             }
-            if (nm.timeReq === '夜晚' && info.nightInfo && info.nightInfo.isNight) {
+            if (needsNight(nm) && info.nightInfo && info.nightInfo.isNight) {
               remainings.push(info.nightInfo.secondsUntilTransition);
             }
             if (remainings.length > 0) {
@@ -11956,7 +12327,7 @@ async function checkAndRecordAction(actionType) {
       if (!nm || !zid) return;
       const info = getNmStatus(zid, nm);
       const disp = nmDisplay(info);
-      const cls = disp.cls, tv = disp.text || '可觸發';
+      const cls = disp.cls, tv = window.compactTimeText(disp);
       if (row.getAttribute('class') !== cls) row.className = cls;
       const tcell = row.querySelector('.cc-time');
       if (tcell && tcell.textContent !== tv) tcell.textContent = tv;
@@ -11968,10 +12339,29 @@ async function checkAndRecordAction(actionType) {
         if (has('.cc-cancel') !== !!(ev && ev.cooling) || has('.cc-kill') !== !!(ev && ev.alive)) needRebuild = true;
       }
     });
+    if (!needRebuild && activeZone !== 'custom' && window.compactOrderChanged) {
+      const ids = [...document.querySelectorAll(`#zone-${activeZone} [data-ccrow]`)].map(x => x.getAttribute('data-ccrow'));
+      if (ids.length) needRebuild = window.compactOrderChanged(activeZone, ids);
+    }
     if (needRebuild && typeof window.reapplyDensity === 'function') window.reapplyDensity();
   }
 
+  // 四島分頁上的天氣，上排是現在，下排是下一個（四島同時變天）
+  function updateTabWeather() {
+    document.querySelectorAll('.zt-wx').forEach(el => {
+      const [cur, next] = getWeatherForecast(el.dataset.wx, 2);
+      const min = Math.max(1, Math.ceil((cur.end - Date.now() / 1000) / 60));
+      const sig = `${cur.start}|${min}`;
+      if (el.dataset.sig === sig) return;
+      el.dataset.sig = sig;
+      const row = (label, w, cls) => `<span class="${cls}"><small>${label}</small><img src="${WX_ICON[w] || ''}" alt=""><b>${w}</b></span>`;
+      el.innerHTML = row('現在', cur.weather, 'now') + row(`${min}分後`, next.weather, 'next');
+    });
+  }
+
   function updateClock() {
+    updateTabWeather();
+    updateCondTimes();
     const et = getEorzeaTime();
     const t = `${String(et.hour).padStart(2,'0')}:${String(et.minute).padStart(2,'0')}`;
     document.getElementById('eorzeaTime').textContent = t;
@@ -12084,12 +12474,9 @@ async function checkAndRecordAction(actionType) {
     if (!confirmEnabled && !opts.force) { if (onConfirm) onConfirm(); return; }
 
     const condTags = [];
-    if (nm.weather) {
-      const ic = (typeof WX_ICON !== 'undefined' && WX_ICON[nm.weather]) ? `<img src="${WX_ICON[nm.weather]}" alt="" style="width:18px;height:18px;vertical-align:middle;margin-right:3px;">` : '⛅ ';
-      condTags.push(`<span class="nm-confirm-tag weather">${ic}${nm.weather}</span>`);
-    }
-    if (nm.timeReq) condTags.push(`<span class="nm-confirm-tag night">☾ ${nm.timeReq}</span>`);
-    if (!nm.weather && !nm.timeReq) condTags.push(`<span class="nm-confirm-tag none">無條件</span>`);
+    nmConds(nm).forEach(c => condTags.push(`<span class="nm-confirm-tag weather">${condIcon(c)} ${c}</span>`));
+    mobConds(nm).forEach(c => condTags.push(`<span class="nm-confirm-tag night">觸發怪 ${condIcon(c)} ${c}</span>`));
+    if (!condTags.length) condTags.push(`<span class="nm-confirm-tag none">無條件</span>`);
 
     const imgSlot = opts.noImage ? '' : `<div class="nm-confirm-img-slot has-img">${nmBannerHtml(nm)}</div>`;
 
@@ -14001,9 +14388,9 @@ async function checkAndRecordAction(actionType) {
       bd.classList.add('active');
     }
     window.showMapPlaceholder = showMapPlaceholder;
-    // 紀錄「剛點出現」的時間戳，用於取消鈕的 10 秒鎖（只在剛剛回報的當下生效）
+    // 紀錄「剛點出現」的時間戳，用於死亡與取消鈕的 10 秒鎖（只在剛剛回報的當下生效）
     const justSpawnedAt = {};
-    function markJustSpawned(nmId){ justSpawnedAt[nmId] = Date.now(); }
+    function markJustSpawned(nmId){ justSpawnedAt[nmId] = Date.now(); orderHoldUntil = Date.now() + 10000; }
     function shouldLockCancel(nmId){
       const t = justSpawnedAt[nmId];
       if(!t) return 0;
@@ -14016,11 +14403,11 @@ async function checkAndRecordAction(actionType) {
       let left=secs;
       btn.disabled=true; btn.classList.add('locked');
       const orig=btn.textContent;
-      btn.textContent=`取消(${left})`;
+      btn.textContent=`${orig}(${left})`;
       const iv=setInterval(()=>{
         left--;
         if(left<=0){ clearInterval(iv); btn.disabled=false; btn.classList.remove('locked'); btn.textContent=orig; }
-        else btn.textContent=`取消(${left})`;
+        else btn.textContent=`${orig}(${left})`;
       },1000);
     }
     // 其它 NM 出現：只記錄出現時間（spawns）+ 回報者名稱，不建立 activeEvents（不進「進行中」），無二段確認、無圖
@@ -14046,10 +14433,10 @@ async function checkAndRecordAction(actionType) {
       updates[`otherReporters/${nmId}`]=reporterName;   // 上次出現回報者（其它 NM 專用）
       updates[`otherReportersPrev/${nmId}`]=prevName;    // 保存前一位，供取消還原
       updates[`otherEvents/${nmId}`]=null;               // 清掉上一次出現的死亡與開打時間
+      markJustSpawned(nmId);   // 寫入前先標記，資料同步回來重畫時按鈕已經鎖定
       if(typeof applyUpdates==='function'){ await applyUpdates(updates); }
       try{ if(typeof triggeringRef!=='undefined') await triggeringRef.child(nmId).remove(); }catch(e){}
       if(typeof logUserAction==='function') logUserAction('report',{nmId});
-      markJustSpawned(nmId);   // 標記剛剛回報，取消鈕鎖 10 秒（只此使用者）
       if(window.reapplyDensity) window.reapplyDensity();
     }
     // 其它 NM 取消：二段確認（沿用設定）+ 記防濫用 + 寫 null
@@ -14369,7 +14756,7 @@ async function checkAndRecordAction(actionType) {
         grid.classList.add('compact');
         const html = list.length ? compactTableHtml(list, true) : '';
         // 每秒都會呼叫；除了計時與狀態色以外沒有變化時就地更新，不重建表格
-        const sig = html.replace(/<tr class="[a-z]*"/g,'<tr').replace(/<td class="cc-time">[^<]*/g,'');
+        const sig = html.replace(/<tr class="[a-z]*"/g,'<tr').replace(/<td class="cc-time">[^<]*/g,'').replace(/<em class="cnd-t[^>]*>[^<]*/g,'');
         if (grid.dataset.customSig === sig && grid.querySelector('table')) updateCompactRows();
         else { grid.dataset.customSig = sig; grid.innerHTML = html; bindCompactTable(grid, window.renderCustomTracking); }
         note.style.display = list.length? 'none':'block';
@@ -14414,63 +14801,95 @@ async function checkAndRecordAction(actionType) {
       });
     }
     const ZONE_SHORT = { anemos:'常風', pagos:'恆冰', pyros:'湧火', hydatos:'豐水' };
-    // 緊湊表。list 為 [{nm, zid}]；八寶與島主固定在上方，兩組各自依目前的欄位排序
-    function compactTableHtml(list, showZone){
+    // 優先度由高到低為進行中、可觸發的八寶島主、可觸發且有條件的一般 NM、可觸發的其他一般 NM，
+    // 其餘依可觸發時間由近到遠。同一級依等級排序。
+    function triggerRank(nm, zid, cls){
+      const alive = nm.category==='other'
+        ? (otherEventInfo(nm.id, zid)||{}).alive
+        : Object.values(state.activeEvents||{}).some(ev=>ev && ev.nmId===nm.id && ev.zone===zid);
+      if(alive) return 0;
+      if(cls!=='ready') return 4;
+      if(nm.category!=='other') return 1;
+      return (nm.weather||nm.timeReq) ? 2 : 3;
+    }
+    // 剛按下「出現」的 10 秒內維持原本順序，避免其他列移到游標下方造成誤按
+    let orderHoldUntil=0;
+    const lastOrder={}; // { 分頁: [nmId, ...] }
+    function compactOrder(list, view){
       const rows=list.map(({nm,zid})=>{
         const d=nmDisplay(getNmStatus(zid,nm));
-        return {nm,zid,group:nm.category==='other'?1:0,cls:d.cls,tv:d.text||'可觸發',sortSecs:d.sortSecs};
+        const rank=triggerRank(nm,zid,d.cls);
+        return {nm,zid,d,rank,group:nm.category==='other'?1:0,readyAt:rank===4?Math.round(d.readyAt/1000):0};
       });
-      rows.sort((a,b)=>{
-        if(a.group!==b.group) return a.group-b.group;
-        const r = sortKey==='level' ? (a.nm.level-b.nm.level) : ((a.sortSecs-b.sortSecs)||0);
-        return sortDir==='asc' ? r : -r;
-      });
+      const held=lastOrder[view];
+      if(Date.now()<orderHoldUntil && held && held.length===rows.length && rows.every(x=>held.includes(x.nm.id))){
+        return rows.sort((a,b)=>held.indexOf(a.nm.id)-held.indexOf(b.nm.id));
+      }
+      const byLevel=(a,b)=>a.nm.level-b.nm.level;
+      const dir=sortDir==='asc'?1:-1;
+      if(sortKey==='level') rows.sort((a,b)=>a.group-b.group || dir*byLevel(a,b));
+      else rows.sort((a,b)=>dir*(a.rank-b.rank || (a.readyAt===b.readyAt?0:a.readyAt-b.readyAt) || byLevel(a,b)));
+      lastOrder[view]=rows.map(x=>x.nm.id);
+      return rows;
+    }
+    // 目前畫面上的列序是否已經過時（給每秒更新用）
+    window.compactOrderChanged = function(zid, ids){
+      if(densityMode!=='compact' || !NM_DATA[zid]) return false;
+      return compactOrder(NM_DATA[zid].nms.map(nm=>({nm,zid})), zid).some((x,i)=>x.nm.id!==ids[i]);
+    };
+    const compactTimeText = (d)=> d.cls==='ready' ? '可觸發' : (d.cls==='waiting' && d.text!=='—' ? fmtMinutes((d.readyAt-Date.now())/1000)+'後' : d.text);
+    window.compactTimeText = compactTimeText;
+    // 回報者名稱最多兩行，有 @伺服器 時從 @ 換行
+    function reporterHtml(name){
+      if(!name) return '';
+      const at=name.lastIndexOf('@');
+      const text=at>0 ? `${escapeHtml(name.slice(0,at))}<br>${escapeHtml(name.slice(at))}` : escapeHtml(name);
+      return `<span class="cc-who" title="${escapeHtml(name)}">${text}</span>`;
+    }
+    // 緊湊表。list 為 [{nm, zid}]
+    function compactTableHtml(list, showZone){
+      const rows=compactOrder(list, showZone?'custom':(list[0]||{}).zid);
       const arrow = (key)=> sortKey===key ? (sortDir==='asc'?'▲':'▼') : '↕';
-      const body=rows.map(({nm,zid,cls,tv})=>{
-        let cond='';
-        if(nm.weather){const ic=WX_ICON[nm.weather]?`<img src="${WX_ICON[nm.weather]}" alt="">`:'';cond+=`<span class="cc-wx">${ic}${nm.weather}</span>`;}
-        if(nm.timeReq){cond+=`<span class="cc-wx">🌙 ${nm.timeReq}</span>`;}
-        if(!cond) cond='<span style="color:var(--ink-faded)">無條件</span>';
+      const body=rows.map(({nm,zid,d})=>{
         const roleTag = nm.category==='lord'?'<span class="nk" style="color:var(--gold-bright)">島主</span>':(nm.category==='other'?'':'<span class="nk" style="color:var(--el-ice)">八寶</span>');
         const attrs=`data-nm="${nm.id}" data-zone="${zid}"`;
-        let action;
-        if(nm.category==='other'){
-          const ev=otherEventInfo(nm.id, zid);
-          action = (ev && ev.alive ? `<button class="cc-kill" ${attrs}>死亡</button>` : '')
-            + (ev && ev.cooling ? `<button class="cc-cancel" ${attrs}>取消</button>` : `<button class="cc-report other" ${attrs}>出現</button>`)
-            + `<button class="cc-fix" ${attrs} title="手動輸入或修正出現時間">修正</button>`;
-        }else{
-          action=`<button class="cc-report" ${attrs}>出現</button>`;
-        }
-        return `<tr class="${cls}" data-ccrow="${nm.id}" data-cczone="${zid}">
+        const ev=nm.category==='other' ? otherEventInfo(nm.id, zid) : null;
+        // 三格固定寬度，「出現」換成「死亡、取消、修正」時其他列不會移動
+        const action = ev && ev.cooling
+          ? (ev.alive ? `<button class="cc-kill" ${attrs}>死亡</button>` : '<button class="cc-dead" disabled>已死亡</button>')
+            + `<button class="cc-cancel" ${attrs}>取消</button><button class="cc-fix" ${attrs} title="手動輸入或修正出現時間">修正</button>`
+          : `<button class="cc-report${nm.category==='other'?' other':''}" ${attrs}>出現</button>`;
+        const who=reporterHtml((state.otherReporters||{})[nm.id]);
+        const mob=nm.mob ? `<span class="cc-moblv" title="觸發怪等級">Lv${nm.level+5}</span><span>${nm.mob}</span>` : '';
+        return `<tr class="${d.cls}" data-ccrow="${nm.id}" data-cczone="${zid}">
           <td class="cc-lv">Lv${nm.level}</td>
           <td class="cc-pic">${nmThumbHtml(nm)}</td>
           <td class="cc-nm"><b>${nm.name}</b><span class="nk">${nm.nickname||''}</span> ${roleTag}</td>
           ${showZone?`<td class="cc-zone">${ZONE_SHORT[zid]||''}</td>`:''}
           <td class="cc-mapcell"><button class="cc-map" data-nm="${nm.id}" title="地圖位置">🗺️</button></td>
-          <td class="cc-mob">${nm.mob||''}</td>
-          <td class="cc-condcell"><div class="cc-cond">${cond}</div></td>
-          <td class="cc-last">${escapeHtml((state.otherReporters||{})[nm.id]||'—')}</td>
-          <td class="cc-time">${tv}</td>
-          <td class="cc-act">${action}</td>
+          <td class="cc-mob">${mob}${mobConds(nm).map(c=>condHtml(zid,c)).join('')}</td>
+          <td class="cc-condcell">${nmConds(nm).map(c=>condHtml(zid,c,true)).join('')}</td>
+          <td class="cc-last${who?'':' none'}">${who||'—'}</td>
+          <td class="cc-time">${compactTimeText(d)}</td>
+          <td class="cc-act"><div class="cc-btns">${action}</div></td>
         </tr>`;
       }).join('');
       return `<table class="nm-table-c"><thead><tr>
         <th class="cc-sortable" data-sort="level"><span class="cc-th-in">等級<span class="cc-arrow">${arrow('level')}</span></span></th>
-        <th></th><th>NM</th>${showZone?'<th>島嶼</th>':''}<th>位置</th><th>觸發怪</th><th>條件</th><th>上次出現回報</th>
+        <th></th><th>NM</th>${showZone?'<th>島嶼</th>':''}<th>位置</th><th>觸發怪</th><th>NM 條件</th><th class="cc-last">上次出現回報</th>
         <th class="cc-sortable" data-sort="time"><span class="cc-th-in">計時<span class="cc-arrow">${arrow('time')}</span></span></th>
         <th></th></tr></thead><tbody>${body}</tbody></table>`;
     }
     function bindCompactTable(grid, rerender){
       const on=(sel,fn)=>grid.querySelectorAll(sel).forEach(b=>{ b.onclick=()=>fn(b.dataset.nm, b); });
-      on('.cc-report:not(.other)', (id,b)=>{ const nm=findNm(id); if(nm) showNmConfirmModal(nm, NM_DATA[b.dataset.zone].label, `確認回報「${nm.name}」已出現？`, ()=>handleReport(id)); });
+      on('.cc-report:not(.other)', (id,b)=>{ const nm=findNm(id); if(nm) showNmConfirmModal(nm, NM_DATA[b.dataset.zone].label, `確認回報「${nm.name}」已出現？`, ()=>{ orderHoldUntil=Date.now()+10000; handleReport(id); }); });
       on('.cc-report.other', handleOtherSpawn);
       on('.cc-cancel', handleOtherCancel);
-      grid.querySelectorAll('.cc-cancel').forEach(b=>{ const left=shouldLockCancel(b.dataset.nm); if(left>0) lockBtn(b,left); }); // 剛回報的 10 秒內鎖住取消
+      grid.querySelectorAll('.cc-cancel,.cc-kill').forEach(b=>{ const left=shouldLockCancel(b.dataset.nm); if(left>0) lockBtn(b,left); }); // 剛回報的 10 秒內鎖住死亡與取消
       on('.cc-kill', confirmOtherKill);
       on('.cc-fix', openOtherFixModal);
       on('.cc-map', showMapPlaceholder);
-      grid.querySelectorAll('.cc-sortable').forEach(th=>{ th.onclick=()=>{ const k=th.dataset.sort; if(sortKey===k) sortDir=(sortDir==='asc'?'desc':'asc'); else { sortKey=k; sortDir='asc'; } rerender(); }; });
+      grid.querySelectorAll('.cc-sortable').forEach(th=>{ th.onclick=()=>{ const k=th.dataset.sort; if(sortKey===k) sortDir=(sortDir==='asc'?'desc':'asc'); else { sortKey=k; sortDir='asc'; } orderHoldUntil=0; rerender(); }; });
     }
     function applyDensityZone(zid){
       const zoneData=NM_DATA[zid]; if(!zoneData) return;
@@ -14507,7 +14926,7 @@ async function checkAndRecordAction(actionType) {
       prefs[nmId]=!!v;
       setTrackPrefs(prefs);
     }
-    let sortKey='level', sortDir='asc'; // level|time ; asc|desc
+    let sortKey='time', sortDir='asc'; // level|time ; asc|desc。time 為優先度排序
 
     // === 展示安全模式（DEMO）：不連 Firebase、不需登入，用假資料呈現畫面 ===
     // （正式版會還原為下面註解掉的真實連線）
