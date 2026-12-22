@@ -361,16 +361,16 @@ const WX_ICON = {
     display: flex; align-items: center; justify-content: center; gap: 14px; text-align: left;
   }
   .zone-tab-custom, .zone-tab-ba { padding: 7px 16px; text-align: center; }
-  .zt-name .zh { display: block; margin: 0; white-space: nowrap; }
+  .zt-name .zh { display: block; margin: 0; font-size: 20px; line-height: 1.3; letter-spacing: 0.06em; white-space: nowrap; }
   .zt-en { display: block; font-size: 11px; letter-spacing: 0.14em; }
   .zt-wx { display: grid; gap: 2px; font-family: var(--font-cjk); letter-spacing: 0; white-space: nowrap; }
   .zt-wx > span { display: grid; grid-template-columns: 3.4em 20px auto; align-items: center; justify-content: start; gap: 5px; }
   .zt-wx small { font-size: 12px; font-weight: 400; color: var(--ink-faded); text-align: right; }
-  .zt-wx b { font-size: 15px; font-weight: 600; color: var(--ink-bright); }
+  .zt-wx b { font-size: 14px; font-weight: 600; color: var(--ink-bright); }
   .zt-wx img { width: 20px; height: 20px; display: block; }
-  .zt-wx .next b { font-size: 14px; font-weight: 400; color: var(--parchment-dim); }
+  .zt-wx .next b { font-size: 13px; font-weight: 400; color: var(--parchment-dim); }
   .zt-wx .next img { width: 17px; height: 17px; margin: 0 1.5px; opacity: 0.8; }
-  @media (max-width: 1100px) {
+  @media (max-width: 1220px) {
     .zone-tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
     .zone-tab { border-bottom: 1px solid var(--border); }
   }
@@ -481,9 +481,9 @@ const WX_ICON = {
     content: '';
     position: absolute;
     bottom: -1px;
-    left: 12%;
-    right: 12%;
-    height: 2px;
+    left: 0;
+    right: 0;
+    height: 3px;
     background: var(--gold);
     box-shadow: 0 0 12px var(--gold);
   }
@@ -710,7 +710,8 @@ const WX_ICON = {
   .tcr-sub { font-size: 12px; color: var(--ink-faded); }
   .tcr-sub a { color: #c9a3ff; }
   .tcr-msg { color: var(--ink-faded); text-align: center; padding: 10px 8px; font-size: 13px; font-family: var(--font-cjk); }
-  .tcr-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+  .tcr-week { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+  .tcr-day.past { opacity: 0.7; }
   .tcr-day { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
   .tcr-dayhead { text-align: center; padding: 6px 0 8px; border-bottom: 1px solid var(--border-light); font-family: var(--font-cjk); font-size: 13px; color: var(--ink-bright); }
   .tcr-dayhead .tcr-dow { display: block; font-size: 12px; color: var(--gold-bright); }
@@ -2405,11 +2406,11 @@ const WX_ICON = {
     .zone-tab { padding: 12px 14px; font-size: 12px; }
     .zone-tab .zh { font-size: 14px; }
     .zone-tab:has(.zt-wx) { padding: 9px 2px; gap: 5px; }
-    .zt-name .zh { font-size: 13px; letter-spacing: 0; }
+    .zt-name .zh { font-size: 15px; letter-spacing: 0; }
     .zt-en { display: none; }
-    .zt-wx > span { grid-template-columns: 32px 16px auto; gap: 3px; }
+    .zt-wx > span { grid-template-columns: 30px 15px auto; gap: 3px; }
     .zt-wx small { font-size: 10px; }
-    .zt-wx b, .zt-wx .next b { font-size: 12px; }
+    .zt-wx b, .zt-wx .next b { font-size: 11px; }
     .zt-wx img, .zt-wx .next img { width: 15px; height: 15px; margin: 0; }
   }
 
@@ -3852,6 +3853,7 @@ const WX_ICON = {
   .cc-fix{background:var(--bg-deep);border:1px solid var(--border-light);color:var(--ink-dim,#a8a48c);padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-cjk);margin-left:5px;}
   .cc-fix:hover{border-color:var(--gold);color:var(--gold-bright);}
   .cc-last{color:var(--ink-faded);font-size:13px;}
+  .cc-last .cc-who{color:var(--ink-bright);font-size:13px;font-weight:600;}
   .nm-table-c td.cc-last{min-width:132px;}
   .nm-table-c td.cc-time{min-width:108px;}
   .cc-zone{white-space:nowrap;color:var(--gold);font-size:13px;font-weight:600;}
@@ -3868,11 +3870,11 @@ const WX_ICON = {
     .nm-table-c td.cc-last{min-width:122px;}
     .nm-table-c td.cc-time{min-width:98px;}
   }
-  @media (min-width:1121px) and (max-width:1240px){
+  @media (min-width:1141px) and (max-width:1240px){
     .nm-table-c .cc-nm .nk,.nm-table-c .cc-last{display:none;}
     .nm-table-c tbody td{padding-left:6px;padding-right:6px;}
   }
-  @media (max-width: 1120px){
+  @media (max-width: 1140px){
     .nm-table-c,.nm-table-c thead,.nm-table-c tbody{display:block;}
     .nm-table-c thead tr{display:flex;}
     .nm-table-c thead th:not(.cc-sortable){display:none;}
@@ -6338,7 +6340,7 @@ const SKILLS = {
   }
 
   // ════════ tcrecruit 招募清單（唯讀，前端直接 GET 官方 API；不寫 Firebase）════════
-  // 範圍比照原「未來七天排班表」：顯示時區的今天 00:00 起 7 天內開打的繁中服團；進行中的團一律顯示。
+  // 範圍比照原「未來七天排班表」：昨天 00:00 到未來七天內開打的繁中服團（依顯示時區）。多留昨天一欄，過午夜後仍看得到前一晚的場次。
   const TCR_API = 'https://tcrecruit.vercel.app/api/ba';
   const TCR_REFRESH_MS = 30000;
   const TCR_STATUS = { recruiting:'招募中', formed:'已成團', ongoing:'進行中', ended:'已結束', cancelled:'已取消' };
@@ -6362,12 +6364,12 @@ const SKILLS = {
   function tcrItems(){
     if (!tcrState.list) return null;
     const today = new Date(Date.now() + tzShiftMs()); today.setHours(0,0,0,0);
-    const from = today.getTime(), until = from + 7*24*3600*1000;
+    const from = today.getTime() - 24*3600*1000, until = today.getTime() + 7*24*3600*1000;
     return tcrState.list
       .filter(x=> x && x.server === 'tw')
       .map(x=> Object.assign({}, x, { _ts: Date.parse(x.start) }))
       .filter(x=> !isNaN(x._ts))
-      .filter(x=>{ const t = x._ts + tzShiftMs(x._ts); return x.status === 'ongoing' || (t >= from && t < until); })
+      .filter(x=>{ const t = x._ts + tzShiftMs(x._ts); return t >= from && t < until; })
       .sort((a,b)=> a._ts - b._ts);
   }
   function tcrSummaryHtml(){
@@ -6376,7 +6378,7 @@ const SKILLS = {
     const open = items.filter(x=> x.status === 'recruiting').length;
     return `未來七天招募中 <b>${open}</b> 團 · 查看排班表 ↓`;
   }
-  // 版面比照原「未來七天主催開團排班表」：最左為今天、最右為第 7 天；每天一欄，開團依時間由上到下排成小卡。
+  // 版面比照原「未來七天主催開團排班表」：最左為昨天，接著是今天起的 7 天；每天一欄，開團依時間由上到下排成小卡。
   // 小卡顏色依開團者區分（同一位開團者固定同色）；點小卡直接開啟該團的 tcrecruit 招募頁面。
   const TCR_HOST_COLORS = ['#c9a3ff','#8ec5e8','#8fd18f','#f0c869','#ec9a98','#7fd6c8','#e8a87c','#b8c4ff','#f2a7d0','#c8d67a'];
   function tcrHostColor(host){
@@ -6393,12 +6395,10 @@ const SKILLS = {
     const TZ_SHIFT = tzShiftMs();
     const today = new Date(Date.now() + TZ_SHIFT); today.setHours(0,0,0,0);
     let cols = '';
-    for (let i=0;i<7;i++){
+    for (let i=-1;i<7;i++){
       const d = new Date(today); d.setDate(d.getDate()+i);
       const dayStart = d.getTime(), dayEnd = dayStart + 24*3600*1000;
       const list = (items||[]).filter(x=>{ const t = x._ts + TZ_SHIFT; return t >= dayStart && t < dayEnd; });
-      // 進行中但開打日早於今天的團，放在今天這欄
-      if (i === 0) (items||[]).forEach(x=>{ if (x.status==='ongoing' && x._ts + TZ_SHIFT < dayStart) list.unshift(x); });
       const cards = list.map(x=>{
         const c = tcrHostColor(x.host);
         const done = (x.status === 'ended' || x.status === 'cancelled');
@@ -6409,8 +6409,8 @@ const SKILLS = {
           <div class="tcr-c-host"><span style="color:${c};">${esc(x.host || '?')}</span><span class="tcr-c-n"> · ${Number(x.applicants) || 0} 人</span></div>
         </a>`;
       }).join('');
-      cols += `<div class="tcr-day">
-        <div class="tcr-dayhead ${i===0?'today':''}">${d.getMonth()+1}/${d.getDate()}<span class="tcr-dow">週${DOW[d.getDay()]}</span></div>
+      cols += `<div class="tcr-day${i<0?' past':''}">
+        <div class="tcr-dayhead ${i===0?'today':''}">${d.getMonth()+1}/${d.getDate()}<span class="tcr-dow">${i<0?'昨天':i===0?'今天':'週'+DOW[d.getDay()]}</span></div>
         ${cards || (items ? '<div class="tcr-none">無開團</div>' : '')}
       </div>`;
     }
@@ -11500,24 +11500,9 @@ async function checkAndRecordAction(actionType) {
     };
   }
 
-  function formatCooldown(ms) {
-    if (ms <= 0) return '0h 00m';
-    const totalMin = Math.ceil(ms / 60000);
-    const m = Math.floor(totalMin / 60);
-    const min = totalMin % 60;
-    if (m > 0) return `${m}h ${String(min).padStart(2, '0')}m`;
-    return `${min}m`;
-  }
-
-  function formatSeconds(sec) {
-    if (sec <= 0) return '已開始';
-    if (sec < 60) return `${Math.ceil(sec)}s`;
-    const totalMin = Math.ceil(sec / 60);
-    const m = Math.floor(totalMin / 60);
-    const min = totalMin % 60;
-    if (m > 0) return `${m}h ${min}m`;
-    return `${min}m`;
-  }
+  // 所有倒數共用 fmtMinutes 的「1 小時 20 分」寫法
+  function formatCooldown(ms) { return fmtMinutes(ms / 1000); }
+  function formatSeconds(sec) { return sec <= 0 ? '已開始' : fmtMinutes(sec); }
 
   /* ----------- RENDER ----------- */
   let activeZone = 'anemos';
@@ -14837,7 +14822,7 @@ async function checkAndRecordAction(actionType) {
       if(densityMode!=='compact' || !NM_DATA[zid]) return false;
       return compactOrder(NM_DATA[zid].nms.map(nm=>({nm,zid})), zid).some((x,i)=>x.nm.id!==ids[i]);
     };
-    const compactTimeText = (d)=> d.cls==='ready' ? '可觸發' : (d.cls==='waiting' && d.text!=='—' ? fmtMinutes((d.readyAt-Date.now())/1000)+'後' : d.text);
+    const compactTimeText = (d)=> d.cls==='ready' ? '可觸發' : d.text;
     window.compactTimeText = compactTimeText;
     // 回報者名稱最多兩行，有 @伺服器 時從 @ 換行
     function reporterHtml(name){
