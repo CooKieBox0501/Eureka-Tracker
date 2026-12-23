@@ -3649,6 +3649,13 @@ const WX_ICON = {
 
   /* 矮版雙列 */
   .ae-r1 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .ae-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ae-loc { flex: none; padding: 1px 6px; border: 1px solid; font-family: var(--font-cjk); font-size: 12px; font-weight: 700; line-height: 1.5; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ae-loc.anemos { color: var(--el-wind); }
+  .ae-loc.pagos { color: var(--el-ice); }
+  .ae-loc.pyros { color: var(--el-fire); }
+  .ae-loc.hydatos { color: var(--el-water); }
+  .ae-title .ae-map { flex: none; padding: 1px 6px; font-size: 12px; line-height: 1.5; }
   .ae-name { font-family: var(--font-cjk); font-size: 15px; font-weight: 700; color: var(--ink-bright); }
   .ae-name .ae-nick { font-size: 11px; color: var(--ink-faded); margin-left: 5px; font-weight: 400; }
   .ae-countdown {
@@ -3677,6 +3684,13 @@ const WX_ICON = {
     cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
   }
   .ae-kill-btn:hover { background: rgba(200, 90, 80, 0.3); color: #fff; }
+  @media (max-width: 600px) {
+    .active-event-card .ae-r1, .active-event-card .ae-r2 { flex-wrap: wrap; row-gap: 4px; }
+    .active-event-card .ae-title { flex: 1 1 100%; }
+    .active-event-card .ae-title .ae-map { margin-left: auto; padding: 5px 10px; }
+    .active-event-card .ae-reporter { flex: 1 1 0; }
+    .active-event-card .ae-r2-right { flex: 1 1 100%; justify-content: space-between; }
+  }
 
   /* On smaller screens: keep map toolbar compact */
   @media (max-width: 600px) {
@@ -11641,6 +11655,7 @@ async function checkAndRecordAction(actionType) {
       <button class="report-btn" data-action="report" data-nm="${nm.id}">⚔ 出現回報</button>
       ${isOther ? `<button class="manual-time-btn" data-action="kill-other" data-nm="${nm.id}" style="display:none;">☠ 死亡回報</button>` : ''}
       <button class="manual-time-btn" data-action="manual-time" data-nm="${nm.id}">✎ 手動輸入時間</button>
+  const ZONE_SHORT = { anemos:'常風', pagos:'恆冰', pyros:'湧火', hydatos:'豐水' };
       <button class="reset-btn" data-action="reset-single" data-nm="${nm.id}" style="display:none;">取消此次回報</button>
     `;
   }
@@ -11816,7 +11831,7 @@ async function checkAndRecordAction(actionType) {
     items.forEach(({ id, ev, isOld, isOther }) => {
       const data = findNmData(ev.nmId);
       if (!data) return;
-      const { nm, zoneLabel } = data;
+      const { nm, zoneId, zoneLabel } = data;
 
       const elapsedSec = (now - ev.spawnedAt) / 1000;
       const currentSecondsLeft = NM_LIFETIME_SEC - elapsedSec;
@@ -11836,7 +11851,11 @@ async function checkAndRecordAction(actionType) {
       html += `
         <div class="${cardClass}" data-evt="${id}" data-old="${isOld ? '1' : '0'}">
           <div class="ae-r1">
-            <span class="ae-name">${nm.name}${oldBadge}${nm.nickname ? `<span class="ae-nick">· ${nm.nickname}</span>` : ''}</span>
+            <span class="ae-title">
+              <span class="ae-loc ${zoneId}">${ZONE_SHORT[zoneId]} Lv${nm.level}</span>
+              <span class="ae-name">${nm.name}${oldBadge}${nm.nickname ? `<span class="ae-nick">· ${nm.nickname}</span>` : ''}</span>
+              <button class="cc-map ae-map" data-nm="${nm.id}" data-action="nm-map" title="地圖位置" aria-label="${nm.name}的地圖位置">🗺️</button>
+            </span>
             <span class="ae-countdown ${passed ? 'passed' : ''}">${passed ? `已開打 ${fmtMmSs(-timeUntilPull)}` : `距開打 ${fmtMmSs(timeUntilPull)}`}</span>
           </div>
           <div class="ae-r2">
@@ -13669,6 +13688,8 @@ async function checkAndRecordAction(actionType) {
       });
     });
 
+        const mapBtn = e.target.closest('button[data-action="nm-map"]');
+        if (mapBtn) { window.showMapPlaceholder(mapBtn.dataset.nm); return; }
     // status strip (left section): kill button & pull input — events delegated from stripActiveBody
     const apBody = document.getElementById('stripActiveBody');
     if (apBody) {
@@ -14827,7 +14848,6 @@ async function checkAndRecordAction(actionType) {
         if(detailEl) detailEl.innerHTML=disp.waitCond?'<span class="wait-cond">等待條件</span>':'';
       });
     }
-    const ZONE_SHORT = { anemos:'常風', pagos:'恆冰', pyros:'湧火', hydatos:'豐水' };
     // 優先度由高到低為進行中、可觸發的八寶島主、可觸發且有條件的一般 NM、可觸發的其他一般 NM，
     // 其餘依可觸發時間由近到遠。同一級依等級排序。
     function triggerRank(nm, zid, cls){
