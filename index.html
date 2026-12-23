@@ -11953,7 +11953,8 @@ async function checkAndRecordAction(actionType) {
 
     // Build event list: current events + any active events archived in oldIsland
     const items = [];
-    Object.entries(events).forEach(([id, ev]) => items.push({ id, ev, isOld: false }));
+    // 事件刪除後，機器人才寫回 discordMessageId 的殘留資料沒有 nmId，不列入
+    Object.entries(events).forEach(([id, ev]) => { if (ev && ev.nmId) items.push({ id, ev, isOld: false }); });
     Object.entries(state.oldIsland || {}).forEach(([zone, data]) => {
       if (!data || !data.activeEvents) return;
       Object.entries(data.activeEvents).forEach(([id, ev]) => {
@@ -15791,10 +15792,8 @@ async function checkAndRecordAction(actionType) {
   // 更新導覽步驟（重用同一引擎，圈出本次新功能）。
   // ※ 慣例：每次改版都要把上一版的步驟整組換掉，只留本次新功能。
   function buildUpdateSteps(){
-    // v2.9.2：緊湊模式自訂排序。沒看過 2.9.0 或 2.9.1 導覽的人，連同那兩版的內容一起看
+    // v2.9.0 到 v2.9.2 在同一天更新，三版的內容合併，所有人都看完整版
     const S = [];
-    let seenRecent = false;
-    try { seenRecent = ['v2.9.0','v2.9.1'].some(v=>localStorage.getItem('seen_update_tour_'+v)); } catch(e) {}
     const closeSettings = ()=>{ const bd=document.getElementById('soundSettingsBackdrop'); if(bd) bd.classList.remove('active'); };
     const settingsTab = (pane)=>()=>{
       const bd=document.getElementById('soundSettingsBackdrop'), b=document.getElementById('soundSettingsBtn');
@@ -15806,12 +15805,11 @@ async function checkAndRecordAction(actionType) {
       const ba=document.getElementById('zoneTabBa');
       if(ba && ba.classList.contains('active')) document.querySelector('.zone-tab[data-zone="anemos"]').click(); };
     S.push({ sel:null, title:'本次更新導覽 ✨',
-      body: seenRecent ? '這次更新了緊湊模式的排序，帶你看一下位置。' : '這次更新了天氣、緊湊模式與一般 NM 的回報，帶你看一下位置。' });
+      body:'v2.9.0 到 v2.9.2 更新了天氣、緊湊模式與一般 NM 的回報，帶你看一下位置。' });
     const sortStep = { sel:'#ccOrderPanel', title:'緊湊模式排序', before:settingsTab('other'),
       body:'勾選要使用的條件，再用箭頭調整先後。習慣照等級找 NM 的話，可以直接選「依等級排列」。緊湊模式開關旁的「排序」也會開到這裡。' };
     const lastStep = { sel:null, title:'導覽結束 🎉', before:closeSettings,
       body:'遇到問題或有建議，可以從「選單 → 問題回報」告訴站長。' };
-    if (seenRecent) { S.push(sortStep, lastStep); return S; }
     S.push({ sel:'#statusStripRow .strip-active', title:'進行中', demoCard:true, before:closeSettings,
       body:'進行中的 NM 會標示島名與等級，點旁邊的地圖按鈕可以查看位置。' });
     S.push({ sel:'#zoneTabs', title:'分頁天氣', before:closeSettings,
