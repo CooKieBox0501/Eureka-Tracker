@@ -3856,6 +3856,21 @@ const WX_ICON = {
   .density-switch .ds-knob{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--gold);transition:left .2s ease;}
   .density-switch.compact{background:rgba(212,168,75,0.18);}
   .density-switch.compact .ds-knob{left:28px;}
+  .cc-order-btn{min-height:30px;padding:3px 10px;border:1px solid var(--border-light);border-radius:3px;background:none;color:var(--ink);font-family:var(--font-cjk);font-size:13px;cursor:pointer;}
+  .cc-order-btn:hover{border-color:var(--gold);color:var(--gold-bright);}
+  .cc-order-btn[hidden]{display:none;}
+  .cc-order-presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
+  .cc-order-presets .cc-order-btn{min-height:36px;}
+  .cc-order-presets .cc-order-btn[aria-pressed="true"]{border-color:var(--gold);background:rgba(212,168,75,0.18);color:var(--gold-bright);}
+  .cc-order-list{list-style:none;margin:0;padding:0;}
+  .cc-order-list li{display:flex;align-items:center;gap:8px;min-height:46px;border-bottom:1px dotted var(--border);color:var(--ink-bright);font-family:var(--font-cjk);font-size:14px;}
+  .cc-order-list li.off{color:var(--ink-faded);}
+  .cc-order-list .no{width:18px;color:var(--gold-bright);font-weight:700;text-align:center;}
+  .cc-order-list label{display:flex;flex:1;align-items:center;gap:8px;min-height:44px;cursor:pointer;}
+  .cc-order-list input{width:18px;height:18px;flex:none;accent-color:var(--gold);}
+  .cc-order-list .mv{width:40px;height:36px;border:1px solid var(--border-light);border-radius:3px;background:none;color:var(--ink-bright);cursor:pointer;}
+  .cc-order-list .mv:disabled{opacity:0.25;cursor:default;}
+  .cc-order-note{margin:8px 2px 0;color:var(--ink-dim);font-size:12px;line-height:1.7;}
   .nm-grid.compact{display:block;}
   .nm-table-c{width:100%;border-collapse:separate;border-spacing:0 4px;}
   .nm-table-c thead th{font-size:13px;color:var(--ink-dim,#a8a48c);text-transform:none;letter-spacing:0.04em;text-align:left;padding:3px 10px;font-weight:700;white-space:nowrap;}
@@ -3957,7 +3972,7 @@ const WX_ICON = {
   <header>
     <div class="title-block">
       <h1>Eureka NM Tracker</h1>
-      <div class="subtitle">優雷卡惡名菁英追蹤站 By.波波露@巴哈姆特 · <button class="version-btn" id="versionBtn" type="button">v2.9.1</button> · <span class="sync-indicator"><span class="sync-dot" id="syncDot"></span><span id="syncText">已同步</span></span></div>
+      <div class="subtitle">優雷卡惡名菁英追蹤站 By.波波露@巴哈姆特 · <button class="version-btn" id="versionBtn" type="button">v2.9.2</button> · <span class="sync-indicator"><span class="sync-dot" id="syncDot"></span><span id="syncText">已同步</span></span></div>
       <div class="auth-row">
         <div class="auth-box" id="authBox">
           <span class="auth-status-text" id="authStatusText">🔒 請登入</span>
@@ -4111,6 +4126,15 @@ const WX_ICON = {
 <div class="modal-backdrop" id="changelogBackdrop">
   <div class="modal" style="max-width: 520px; max-height: 70vh; overflow-y: auto;">
     <h3>📜 更新日誌</h3>
+
+  <div class="changelog-entry changelog-feature">
+	<div class="changelog-version">v2.9.2 <span class="changelog-date">— 2026/12/23</span></div>
+	<div class="changelog-tagline">✨ 新功能</div>
+	  <ul class="changelog-list">
+		  <li>✦ 緊湊模式可以<strong>自訂排列順序</strong>，點選切換開關旁的「排序」，就能選擇要使用的條件並調整先後</li>
+		  <li>✦ 新增<strong>依等級排列</strong>的快速選項，八寶與島主在上，其餘依等級由低到高</li>
+	  </ul>
+  </div>
 
   <div class="changelog-entry changelog-feature">
 	<div class="changelog-version">v2.9.1 <span class="changelog-date">— 2026/12/23</span></div>
@@ -4787,6 +4811,10 @@ const WX_ICON = {
           </label>
         </label>
         <div class="confirm-warn">⚠ 關閉後若誤觸回報，可能造成其他玩家困擾與厭惡，作者不負任何責任，請審慎評估。</div>
+      </div>
+      <div class="sound-settings-section">
+        <div class="settings-subtitle">緊湊模式排序</div>
+        <div id="ccOrderPanel"></div>
       </div>
       <div class="sound-settings-section">
         <div class="settings-subtitle">時區顯示（排班表）</div>
@@ -8066,7 +8094,7 @@ const SKILLS = {
   const AUTH_STORAGE_KEY = 'eureka_user_info';
 	
 　// Current build version — must match Firebase eureka/meta/currentVersion
-  const APP_VERSION = 'v2.9.1';
+  const APP_VERSION = 'v2.9.2';
   const metaRef = db.ref('eureka/meta');
 
   // Watch for version updates: if Firebase has a newer version, prompt reload
@@ -14461,8 +14489,10 @@ async function checkAndRecordAction(actionType) {
         wrap.innerHTML=`
           <span class="ds-label ${densityMode==='normal'?'on':''}" data-side="normal">一般</span>
           <button class="density-switch ${densityMode==='compact'?'compact':''}" role="switch" aria-label="切換一般/緊湊"><span class="ds-knob"></span></button>
-          <span class="ds-label ${densityMode==='compact'?'on':''}" data-side="compact">緊湊</span>`;
+          <span class="ds-label ${densityMode==='compact'?'on':''}" data-side="compact">緊湊</span>
+          <button class="cc-order-btn" type="button" ${densityMode==='compact'?'':'hidden'}>排序</button>`;
         tb.appendChild(wrap);
+        wrap.querySelector('.cc-order-btn').onclick=window.openCompactOrderSettings;
         wrap.querySelector('.density-switch').onclick=()=>{
           densityMode=(densityMode==='compact'?'normal':'compact');
           syncDensityTabs();
@@ -14477,6 +14507,7 @@ async function checkAndRecordAction(actionType) {
       document.querySelectorAll('.density-switch-wrap').forEach(w=>{
         w.querySelector('.density-switch').classList.toggle('compact',densityMode==='compact');
         w.querySelectorAll('.ds-label').forEach(l=>l.classList.toggle('on',l.dataset.side===densityMode));
+        w.querySelector('.cc-order-btn').hidden = densityMode!=='compact';
       });
     }
     // 全域套用：所有島嶼一起切換
@@ -14985,16 +15016,71 @@ async function checkAndRecordAction(actionType) {
         if(detailEl) detailEl.innerHTML=disp.waitCond?'<span class="wait-cond">等待條件</span>':'';
       });
     }
-    // 優先度由高到低為進行中、可觸發的八寶島主、可觸發且有條件的一般 NM、可觸發的其他一般 NM，
-    // 其餘依可觸發時間由近到遠。同一級依等級排序。
-    function triggerRank(nm, zid, cls){
+    // 緊湊模式的排序條件，由上到下依序比較，前一項相同時才看下一項。等級固定作為最後的比較依據。
+    const ORDER_RULES = {
+      ready: { label:'進行中與可觸發在上', diff:(a,b)=>a.state-b.state },
+      time:  { label:'剩餘時間短的優先', diff:(a,b)=>a.readyAt-b.readyAt },
+      main:  { label:'八寶與島主優先', diff:(a,b)=>a.group-b.group },
+      cond:  { label:'有天氣或夜晚條件的一般 NM 優先', diff:(a,b)=>a.cond-b.cond },
+      level: { label:'等級由低到高', diff:(a,b)=>a.nm.level-b.nm.level },
+    };
+    const ORDER_KEYS = Object.keys(ORDER_RULES);
+    const ORDER_PRESETS = [
+      { label:'可觸發優先（預設）', on:ORDER_KEYS },
+      { label:'依等級排列', on:['main','level'] },
+    ];
+    const ORDER_STORE = 'compactOrderV1'; // [{ key, on }]
+    const makeOrder = (on)=> [...on, ...ORDER_KEYS.filter(k=>!on.includes(k))].map(key=>({ key, on:on.includes(key) }));
+    function loadOrder(){
+      try{
+        const saved=JSON.parse(localStorage.getItem(ORDER_STORE));
+        const valid=(Array.isArray(saved)?saved:[]).filter((x,i,all)=>x && ORDER_RULES[x.key] && all.findIndex(y=>y && y.key===x.key)===i);
+        if(valid.length===ORDER_KEYS.length) return valid.map(x=>({ key:x.key, on:!!x.on }));
+      }catch(e){}
+      return makeOrder(ORDER_KEYS);
+    }
+    let orderPrefs=loadOrder();
+    const activeRules = ()=> orderPrefs.filter(x=>x.on).map(x=>x.key);
+    const samePreset = (preset)=> activeRules().join()===preset.on.join();
+    function setOrder(next){
+      orderPrefs=next;
+      try{ localStorage.setItem(ORDER_STORE, JSON.stringify(next)); }catch(e){}
+      sortKey='time'; sortDir='asc'; orderHoldUntil=0;
+      renderOrderPanel();
+      window.reapplyDensity();
+    }
+    function renderOrderPanel(){
+      const box=document.getElementById('ccOrderPanel'); if(!box) return;
+      const focus=box.contains(document.activeElement) ? document.activeElement.dataset.focus : null;
+      let no=0;
+      box.innerHTML=`<div class="cc-order-presets">${ORDER_PRESETS.map((p,i)=>`<button type="button" class="cc-order-btn" data-preset="${i}" data-focus="p${i}" aria-pressed="${samePreset(p)}">${p.label}</button>`).join('')}</div>
+        <ol class="cc-order-list">${orderPrefs.map(({key,on},i)=>`<li class="${on?'':'off'}">
+          <span class="no">${on?++no:''}</span>
+          <label><input type="checkbox" data-rule="${key}" data-focus="c${key}" ${on?'checked':''}>${ORDER_RULES[key].label}</label>
+          <button type="button" class="mv" data-move="-1" data-key="${key}" data-focus="u${key}" aria-label="將「${ORDER_RULES[key].label}」往上移" ${i===0?'disabled':''}>▲</button>
+          <button type="button" class="mv" data-move="1" data-key="${key}" data-focus="d${key}" aria-label="將「${ORDER_RULES[key].label}」往下移" ${i===orderPrefs.length-1?'disabled':''}>▼</button></li>`).join('')}</ol>
+        <p class="cc-order-note">勾選要使用的條件，由上到下依序比較，前一項相同時再比較下一項。全部相同時依等級排列。設定存在這台裝置的瀏覽器。</p>`;
+      box.querySelectorAll('[data-preset]').forEach(b=>{ b.onclick=()=>setOrder(makeOrder(ORDER_PRESETS[b.dataset.preset].on)); });
+      box.querySelectorAll('[data-rule]').forEach(c=>{ c.onchange=()=>setOrder(orderPrefs.map(x=>x.key===c.dataset.rule ? { key:x.key, on:c.checked } : x)); });
+      box.querySelectorAll('[data-move]').forEach(b=>{ b.onclick=()=>{
+        const next=[...orderPrefs], from=next.findIndex(x=>x.key===b.dataset.key), to=from+Number(b.dataset.move);
+        [next[from],next[to]]=[next[to],next[from]];
+        setOrder(next);
+      }; });
+      if(focus){ const el=box.querySelector(`[data-focus="${focus}"]`); if(el && !el.disabled) el.focus(); }
+    }
+    window.openCompactOrderSettings = function(){
+      document.getElementById('soundSettingsBtn').click();
+      document.querySelector('.settings-tab[data-pane="other"]').click();
+      document.getElementById('ccOrderPanel').scrollIntoView({ block:'center' });
+    };
+    renderOrderPanel();
+    // 進行中 0、可觸發 1、其餘 2
+    function orderState(nm, zid, cls){
       const alive = nm.category==='other'
         ? (otherEventInfo(nm.id, zid)||{}).alive
         : Object.values(state.activeEvents||{}).some(ev=>ev && ev.nmId===nm.id && ev.zone===zid);
-      if(alive) return 0;
-      if(cls!=='ready') return 4;
-      if(nm.category!=='other') return 1;
-      return (nm.weather||nm.timeReq) ? 2 : 3;
+      return alive ? 0 : cls==='ready' ? 1 : 2;
     }
     // 剛按下「出現」的 10 秒內維持原本順序，避免其他列移到游標下方造成誤按
     let orderHoldUntil=0;
@@ -15002,17 +15088,20 @@ async function checkAndRecordAction(actionType) {
     function compactOrder(list, view){
       const rows=list.map(({nm,zid})=>{
         const d=nmDisplay(getNmStatus(zid,nm));
-        const rank=triggerRank(nm,zid,d.cls);
-        return {nm,zid,d,rank,group:nm.category==='other'?1:0,readyAt:rank===4?Math.round(d.readyAt/1000):0};
+        const st=orderState(nm,zid,d.cls), other=nm.category==='other';
+        return {nm,zid,d,state:st,group:other?1:0,cond:other && !(nm.weather||nm.timeReq)?1:0,readyAt:st===2?Math.round(d.readyAt/1000):0};
       });
       const held=lastOrder[view];
       if(Date.now()<orderHoldUntil && held && held.length===rows.length && rows.every(x=>held.includes(x.nm.id))){
         return rows.sort((a,b)=>held.indexOf(a.nm.id)-held.indexOf(b.nm.id));
       }
-      const byLevel=(a,b)=>a.nm.level-b.nm.level;
+      const byLevel=ORDER_RULES.level.diff, rules=activeRules();
       const dir=sortDir==='asc'?1:-1;
       if(sortKey==='level') rows.sort((a,b)=>a.group-b.group || dir*byLevel(a,b));
-      else rows.sort((a,b)=>dir*(a.rank-b.rank || (a.readyAt===b.readyAt?0:a.readyAt-b.readyAt) || byLevel(a,b)));
+      else rows.sort((a,b)=>{
+        for(const key of rules){ const diff=ORDER_RULES[key].diff(a,b); if(diff) return dir*diff; }
+        return dir*byLevel(a,b);
+      });
       lastOrder[view]=rows.map(x=>x.nm.id);
       return rows;
     }
@@ -15033,7 +15122,7 @@ async function checkAndRecordAction(actionType) {
     // 緊湊表。list 為 [{nm, zid}]
     function compactTableHtml(list, showZone){
       const rows=compactOrder(list, showZone?'custom':(list[0]||{}).zid);
-      const arrow = (key)=> sortKey===key ? (sortDir==='asc'?'▲':'▼') : '↕';
+      const arrow = (key)=> sortKey===key && (key!=='time' || samePreset(ORDER_PRESETS[0])) ? (sortDir==='asc'?'▲':'▼') : '↕';
       const body=rows.map(({nm,zid,d})=>{
         const roleTag = nm.category==='lord'?'<span class="nk" style="color:var(--gold-bright)">島主</span>':(nm.category==='other'?'':'<span class="nk" style="color:var(--el-ice)">八寶</span>');
         const attrs=`data-nm="${nm.id}" data-zone="${zid}"`;
@@ -15073,7 +15162,7 @@ async function checkAndRecordAction(actionType) {
       on('.cc-kill', (id,b)=>isOther(id) ? confirmOtherKill(id) : confirmKillEvent(compactEventInfo(findNm(id), b.dataset.zone).evtId));
       on('.cc-fix', (id)=>isOther(id) ? openOtherFixModal(id) : openManualReportChooser(id));
       on('.cc-map', showMapPlaceholder);
-      grid.querySelectorAll('.cc-sortable').forEach(th=>{ th.onclick=()=>{ const k=th.dataset.sort; if(sortKey===k) sortDir=(sortDir==='asc'?'desc':'asc'); else { sortKey=k; sortDir='asc'; } orderHoldUntil=0; rerender(); }; });
+      grid.querySelectorAll('.cc-sortable').forEach(th=>{ th.onclick=()=>{ const k=th.dataset.sort; if(sortKey===k && (k!=='time' || samePreset(ORDER_PRESETS[0]))) sortDir=(sortDir==='asc'?'desc':'asc'); else { sortKey=k; sortDir='asc'; } orderHoldUntil=0; rerender(); }; });
     }
     function applyDensityZone(zid){
       const zoneData=NM_DATA[zid]; if(!zoneData) return;
@@ -15110,7 +15199,7 @@ async function checkAndRecordAction(actionType) {
       prefs[nmId]=!!v;
       setTrackPrefs(prefs);
     }
-    let sortKey='time', sortDir='asc'; // level|time ; asc|desc。time 為優先度排序
+    let sortKey='time', sortDir='asc'; // level|time ; asc|desc。time 為設定中的排序條件
 
     // === 展示安全模式（DEMO）：不連 Firebase、不需登入，用假資料呈現畫面 ===
     // （正式版會還原為下面註解掉的真實連線）
@@ -15676,7 +15765,7 @@ async function checkAndRecordAction(actionType) {
     S.push({ sel:'.settings-tab[data-pane="ba"]', title:'設定 · 兵武塔', before:settingsTab('ba'),
       body:'兵武塔的水母／服務台提示音與「是否顯示在進行中區域」都在這裡，四項皆預設關閉。想收到提示、看到資訊，記得自行打開！' });
     S.push({ sel:'.settings-tab[data-pane="other"]', title:'設定 · 其它', before:settingsTab('other'),
-      body:'「進行中」是否顯示一般 NM，以及回報二段確認的開關都在這裡。二段確認關閉後若誤觸回報會影響其他玩家，後果請自行承擔，請審慎評估。' });
+      body:'「進行中」是否顯示一般 NM、緊湊模式的排序，以及回報二段確認的開關都在這裡。二段確認關閉後若誤觸回報會影響其他玩家，後果請自行承擔，請審慎評估。' });
     const closeSettings = ()=>{ try{ const bd=document.getElementById('soundSettingsBackdrop'); if(bd) bd.classList.remove('active'); }catch(e){} };
     S.push({ sel:'#menuDrawerBtn', title:'選單', before:closeSettings,
       body:'排行榜、新手教學、問題回報、已知問題、斗內、GitHub 都收在「☰ 選單」裡。' });
@@ -15702,8 +15791,10 @@ async function checkAndRecordAction(actionType) {
   // 更新導覽步驟（重用同一引擎，圈出本次新功能）。
   // ※ 慣例：每次改版都要把上一版的步驟整組換掉，只留本次新功能。
   function buildUpdateSteps(){
-    // v2.9.0 與 v2.9.1：分頁天氣、天氣查詢、緊湊模式、提示音、進行中顯示一般 NM 與位置
+    // v2.9.2：緊湊模式自訂排序。沒看過 2.9.0 或 2.9.1 導覽的人，連同那兩版的內容一起看
     const S = [];
+    let seenRecent = false;
+    try { seenRecent = ['v2.9.0','v2.9.1'].some(v=>localStorage.getItem('seen_update_tour_'+v)); } catch(e) {}
     const closeSettings = ()=>{ const bd=document.getElementById('soundSettingsBackdrop'); if(bd) bd.classList.remove('active'); };
     const settingsTab = (pane)=>()=>{
       const bd=document.getElementById('soundSettingsBackdrop'), b=document.getElementById('soundSettingsBtn');
@@ -15715,7 +15806,12 @@ async function checkAndRecordAction(actionType) {
       const ba=document.getElementById('zoneTabBa');
       if(ba && ba.classList.contains('active')) document.querySelector('.zone-tab[data-zone="anemos"]').click(); };
     S.push({ sel:null, title:'本次更新導覽 ✨',
-      body:'這次更新了天氣、緊湊模式與一般 NM 的回報，帶你看一下位置。' });
+      body: seenRecent ? '這次更新了緊湊模式的排序，帶你看一下位置。' : '這次更新了天氣、緊湊模式與一般 NM 的回報，帶你看一下位置。' });
+    const sortStep = { sel:'#ccOrderPanel', title:'緊湊模式排序', before:settingsTab('other'),
+      body:'勾選要使用的條件，再用箭頭調整先後。習慣照等級找 NM 的話，可以直接選「依等級排列」。緊湊模式開關旁的「排序」也會開到這裡。' };
+    const lastStep = { sel:null, title:'導覽結束 🎉', before:closeSettings,
+      body:'遇到問題或有建議，可以從「選單 → 問題回報」告訴站長。' };
+    if (seenRecent) { S.push(sortStep, lastStep); return S; }
     S.push({ sel:'#statusStripRow .strip-active', title:'進行中', demoCard:true, before:closeSettings,
       body:'進行中的 NM 會標示島名與等級，點旁邊的地圖按鈕可以查看位置。' });
     S.push({ sel:'#zoneTabs', title:'分頁天氣', before:closeSettings,
@@ -15728,8 +15824,7 @@ async function checkAndRecordAction(actionType) {
       body:'新增聊天室提示音與更多音效，八寶島主、一般 NM 和四座島可以分開設定。' });
     S.push({ sel:'#otherNmShowRow', title:'進行中顯示一般 NM', before:settingsTab('other'),
       body:'這個開關預設關閉。開啟後，四座島已回報出現的一般 NM 會顯示在「進行中」。' });
-    S.push({ sel:null, title:'導覽結束 🎉', before:closeSettings,
-      body:'遇到問題或有建議，可以從「選單 → 問題回報」告訴站長。' });
+    S.push(sortStep, lastStep);
     return S;
   }
 
