@@ -3937,7 +3937,7 @@ const WX_ICON = {
   <header>
     <div class="title-block">
       <h1>Eureka NM Tracker</h1>
-      <div class="subtitle">優雷卡惡名菁英追蹤站 By.波波露@巴哈姆特 · <button class="version-btn" id="versionBtn" type="button">v2.9.0</button> · <span class="sync-indicator"><span class="sync-dot" id="syncDot"></span><span id="syncText">已同步</span></span></div>
+      <div class="subtitle">優雷卡惡名菁英追蹤站 By.波波露@巴哈姆特 · <button class="version-btn" id="versionBtn" type="button">v2.9.1</button> · <span class="sync-indicator"><span class="sync-dot" id="syncDot"></span><span id="syncText">已同步</span></span></div>
       <div class="auth-row">
         <div class="auth-box" id="authBox">
           <span class="auth-status-text" id="authStatusText">🔒 請登入</span>
@@ -4093,6 +4093,18 @@ const WX_ICON = {
     <h3>📜 更新日誌</h3>
 
   <div class="changelog-entry changelog-feature">
+	<div class="changelog-version">v2.9.1 <span class="changelog-date">— 2026/12/23</span></div>
+	<div class="changelog-tagline">🛠 體驗優化 & Bug Fix</div>
+	  <ul class="changelog-list">
+		  <li>✦ <strong>進行中</strong>的 NM 加上島名、等級與地圖按鈕，手機版改為換行排列</li>
+		  <li>✦ 緊湊模式的<strong>八寶與島主</strong>回報出現後，會顯示死亡、取消與修正按鈕</li>
+		  <li>✦ 緊湊列表移除 NM 圖片</li>
+		  <li>✦ 一般 NM 沒有人回報死亡時，改為開打 6 分鐘後自動判定死亡</li>
+		  <li>✦ 修正手動補報輸入錯誤的時間時，視窗會直接關閉的問題</li>
+	  </ul>
+  </div>
+
+  <div class="changelog-entry changelog-feature">
 	<div class="changelog-version">v2.9.0 <span class="changelog-date">— 2026/12/23</span></div>
 	<div class="changelog-tagline">✨ 新功能 & 體驗優化 & Bug Fix</div>
 	  <ul class="changelog-list">
@@ -4102,7 +4114,7 @@ const WX_ICON = {
 		  <li>✦ 新增<strong>聊天室提示音</strong>與 5 種內建音效，自訂音效增加到 3 個</li>
 		  <li>✦ 八寶島主與一般 NM 可以<strong>分別設定提示音</strong>，四座島的新島重置也能使用不同音效</li>
 		  <li>✦ 自定義追蹤 NM 的設定新增<strong>本島全開</strong>與<strong>本島全關</strong></li>
-		  <li>✦ <strong>緊湊模式</strong>列出該島全部 NM，加上圖片與觸發怪等級，並預設將可觸發的 NM 排在前面，手機版改為卡片排列</li>
+		  <li>✦ <strong>緊湊模式</strong>列出該島全部 NM，加上觸發怪等級，並預設將可觸發的 NM 排在前面，手機版改為卡片排列</li>
 		  <li>✦ 自定義追蹤的勾選不再影響島嶼分頁</li>
 		  <li>✦ 觸發怪與 NM 的天氣、夜晚條件分開顯示，帕祖祖改為強風時即可觸發</li>
 		  <li>✦ 開團招募週曆加入昨天的場次，並修正前幾天的場次顯示在今天的問題</li>
@@ -4746,7 +4758,7 @@ const WX_ICON = {
             <span class="slider"></span>
           </label>
         </label>
-        <div class="ba-set-note" style="margin:2px 0 10px;">預設關閉。開啟後，四座島的一般 NM 出現時會列在「進行中」，可以調整開打時間與回報死亡。開打 10 分鐘後沒有人回報死亡，系統會自動移除。</div>
+        <div class="ba-set-note" style="margin:2px 0 10px;">預設關閉。開啟後，四座島的一般 NM 出現時會列在「進行中」，可以調整開打時間與回報死亡。開打 6 分鐘後沒有人回報死亡，系統會自動移除。</div>
         <label class="sound-row">
           <span class="sound-label">回報二段確認</span>
           <label class="switch">
@@ -8025,7 +8037,7 @@ const SKILLS = {
   const AUTH_STORAGE_KEY = 'eureka_user_info';
 	
 　// Current build version — must match Firebase eureka/meta/currentVersion
-  const APP_VERSION = 'v2.9.0';
+  const APP_VERSION = 'v2.9.1';
   const metaRef = db.ref('eureka/meta');
 
   // Watch for version updates: if Firebase has a newer version, prompt reload
@@ -11722,7 +11734,8 @@ async function checkAndRecordAction(actionType) {
   // ---- 一般 NM 的進行中狀態 ----
   // 回報出現時寫入 spawns，不建立 activeEvents（Discord 機器人監聽 activeEvents，因此不會發通知）。
   // 死亡與開打時間存在 state/otherEvents/<nmId>，用 spawnedAt 綁定那一次出現。
-  // 沒有人回報死亡時，開打 10 分鐘後視為死亡，規則和八寶、島主相同，不需要寫入資料庫。
+  // 沒有人回報死亡時，開打 6 分鐘後視為死亡（八寶、島主為 10 分鐘），不需要寫入資料庫。
+  const OTHER_AUTO_DEAD_MS = 6 * 60 * 1000;
   function otherEventInfo(nmId, zone, now = Date.now()) {
     const spawnedAt = (state.spawns || {})[nmId];
     if (!spawnedAt) return null;
@@ -11736,8 +11749,15 @@ async function checkAndRecordAction(actionType) {
     return {
       nmId, zone, spawnedAt, pullSecondsLeft, pullSetBy: manual ? 'manual' : 'default', rec,
       cooling: now - spawnedAt < 2 * 60 * 60 * 1000,
-      alive: !rec.deadAt && now <= pullAt + 10 * 60 * 1000,
+      alive: !rec.deadAt && now <= pullAt + OTHER_AUTO_DEAD_MS,
     };
+  }
+  // 緊湊列表的按鈕狀態。cooling 顯示取消與修正，alive 顯示死亡；八寶、島主以 activeEvents 判斷存活
+  function compactEventInfo(nm, zone) {
+    if (nm.category === 'other') return otherEventInfo(nm.id, zone);
+    const info = getNmStatus(zone, nm);
+    const active = Object.entries(state.activeEvents || {}).find(([, ev]) => ev.nmId === nm.id);
+    return { evtId: active ? active[0] : null, alive: !!active, cooling: !!active || !!(info.lastSpawn && info.cooldownMsRemaining > 0) };
   }
   const isOtherShown = () => (soundPrefs.baShow || {}).other === true; // 「進行中」是否顯示一般 NM，預設關
   function liveOtherEvents() {
@@ -12372,12 +12392,10 @@ async function checkAndRecordAction(actionType) {
       const tcell = row.querySelector('.cc-time');
       if (tcell && tcell.textContent !== tv) tcell.textContent = tv;
 
-      // 一般 NM 的動作鈕（出現、取消、死亡）和目前狀態不符時，重建整張表
-      if (nm.category === 'other') {
-        const ev = otherEventInfo(nmId, zid);
-        const has = (sel) => !!row.querySelector(sel);
-        if (has('.cc-cancel') !== !!(ev && ev.cooling) || has('.cc-kill') !== !!(ev && ev.alive)) needRebuild = true;
-      }
+      // 動作鈕（出現、取消、死亡）和目前狀態不符時，重建整張表
+      const ev = compactEventInfo(nm, zid);
+      const has = (sel) => !!row.querySelector(sel);
+      if (has('.cc-cancel') !== !!(ev && ev.cooling) || has('.cc-kill') !== !!(ev && ev.cooling && ev.alive)) needRebuild = true;
     });
     if (!needRebuild && activeZone !== 'custom' && window.compactOrderChanged) {
       const ids = [...document.querySelectorAll(`#zone-${activeZone} [data-ccrow]`)].map(x => x.getAttribute('data-ccrow'));
@@ -12453,6 +12471,8 @@ async function checkAndRecordAction(actionType) {
     }
 
     backdrop.classList.add('active');
+    // 前一個視窗若不是按「確認」或「取消」關閉，按鈕上會留著舊的動作，開啟時先換成新的按鈕
+    ['modalConfirm', 'modalCancel'].forEach(id => { const el = document.getElementById(id); el.replaceWith(el.cloneNode(true)); });
     const confirmBtn = document.getElementById('modalConfirm');
     const cancelBtn = document.getElementById('modalCancel');
     confirmBtn.textContent = opts.confirmText || '確認';
@@ -12784,6 +12804,11 @@ async function checkAndRecordAction(actionType) {
     // will be called automatically. But trigger a render in case the update is slow.
     updateCards();
     updateActivePanel();
+  }
+
+  function confirmResetSingle(nmId) {
+    const nm = findNm(nmId);
+    if (nm) showModal('取消此次回報', `取消「${nm.name}」的這次回報？冷卻計時將清除。`, () => handleResetSingle(nmId));
   }
 
   async function handleResetSingle(nmId) {
@@ -13120,6 +13145,14 @@ async function checkAndRecordAction(actionType) {
   }
 
   // Active event mutators
+  function confirmKillEvent(evtId) {
+    const ev = (state.activeEvents || {})[evtId];
+    const nm = ev && findNm(ev.nmId);
+    if (!nm) return;
+    const zoneLabel = NM_DATA[ev.zone] ? NM_DATA[ev.zone].label : '';
+    showNmConfirmModal(nm, zoneLabel, `確認「${nm.name}」已被擊殺？`, () => handleKillEvent(evtId));
+  }
+
   async function handleKillEvent(evtId) {
     if (!requireLogin()) return;
     if (isBanned()) { showBannedModal(); return; }
@@ -13693,14 +13726,7 @@ async function checkAndRecordAction(actionType) {
         // kill current-island event
         const btn = e.target.closest('button[data-action="kill-event"]');
         if (btn) {
-          const evtId = btn.dataset.evt;
-          const ev = (state.activeEvents || {})[evtId];
-          if (!ev) return;
-          const nm = findNm(ev.nmId);
-          const zoneLabel = NM_DATA[ev.zone] ? NM_DATA[ev.zone].label : '';
-          if (nm) {
-            showNmConfirmModal(nm, zoneLabel, `確認「${nm.name}」已被擊殺？`, () => handleKillEvent(evtId));
-          }
+          confirmKillEvent(btn.dataset.evt);
           return;
         }
         // kill old-island event (frozen, but still allowed to settle)
@@ -13826,11 +13852,7 @@ async function checkAndRecordAction(actionType) {
         const nmId = btn.dataset.nm;
         const nm = findNm(nmId);
         if (nm && nm.category === 'other') { window.otherNmActions.cancel(nmId); return; }
-        showModal(
-          '取消此次回報',
-          `取消「${nm.name}」的死亡回報？冷卻計時將清除。`,
-          () => handleResetSingle(nmId)
-        );
+        confirmResetSingle(nmId);
       }
     });
   }
@@ -14894,7 +14916,7 @@ async function checkAndRecordAction(actionType) {
       const body=rows.map(({nm,zid,d})=>{
         const roleTag = nm.category==='lord'?'<span class="nk" style="color:var(--gold-bright)">島主</span>':(nm.category==='other'?'':'<span class="nk" style="color:var(--el-ice)">八寶</span>');
         const attrs=`data-nm="${nm.id}" data-zone="${zid}"`;
-        const ev=nm.category==='other' ? otherEventInfo(nm.id, zid) : null;
+        const ev=compactEventInfo(nm, zid);
         // 三格固定寬度，「出現」換成「死亡、取消、修正」時其他列不會移動
         const action = ev && ev.cooling
           ? (ev.alive ? `<button class="cc-kill" ${attrs}>死亡</button>` : '<button class="cc-dead" disabled>已死亡</button>')
@@ -14922,12 +14944,13 @@ async function checkAndRecordAction(actionType) {
     }
     function bindCompactTable(grid, rerender){
       const on=(sel,fn)=>grid.querySelectorAll(sel).forEach(b=>{ b.onclick=()=>fn(b.dataset.nm, b); });
-      on('.cc-report:not(.other)', (id,b)=>{ const nm=findNm(id); if(nm) showNmConfirmModal(nm, NM_DATA[b.dataset.zone].label, `確認回報「${nm.name}」已出現？`, ()=>{ orderHoldUntil=Date.now()+10000; handleReport(id); }); });
+      on('.cc-report:not(.other)', (id,b)=>{ const nm=findNm(id); if(nm) showNmConfirmModal(nm, NM_DATA[b.dataset.zone].label, `確認回報「${nm.name}」已出現？`, ()=>{ markJustSpawned(id); handleReport(id); }); });
       on('.cc-report.other', handleOtherSpawn);
-      on('.cc-cancel', handleOtherCancel);
+      const isOther=(id)=>(findNm(id)||{}).category==='other';
+      on('.cc-cancel', (id)=>isOther(id) ? handleOtherCancel(id) : confirmResetSingle(id));
       grid.querySelectorAll('.cc-cancel,.cc-kill').forEach(b=>{ const left=shouldLockCancel(b.dataset.nm); if(left>0) lockBtn(b,left); }); // 剛回報的 10 秒內鎖住死亡與取消
-      on('.cc-kill', confirmOtherKill);
-      on('.cc-fix', openOtherFixModal);
+      on('.cc-kill', (id,b)=>isOther(id) ? confirmOtherKill(id) : confirmKillEvent(compactEventInfo(findNm(id), b.dataset.zone).evtId));
+      on('.cc-fix', (id)=>isOther(id) ? openOtherFixModal(id) : openManualReportChooser(id));
       on('.cc-map', showMapPlaceholder);
       grid.querySelectorAll('.cc-sortable').forEach(th=>{ th.onclick=()=>{ const k=th.dataset.sort; if(sortKey===k) sortDir=(sortDir==='asc'?'desc':'asc'); else { sortKey=k; sortDir='asc'; } orderHoldUntil=0; rerender(); }; });
     }
@@ -15558,7 +15581,7 @@ async function checkAndRecordAction(actionType) {
   // 更新導覽步驟（重用同一引擎，圈出本次新功能）。
   // ※ 慣例：每次改版都要把上一版的步驟整組換掉，只留本次新功能。
   function buildUpdateSteps(){
-    // v2.9.0：分頁天氣、天氣查詢、緊湊模式、提示音、進行中顯示一般 NM
+    // v2.9.0 與 v2.9.1：分頁天氣、天氣查詢、緊湊模式、提示音、進行中顯示一般 NM 與位置
     const S = [];
     const closeSettings = ()=>{ const bd=document.getElementById('soundSettingsBackdrop'); if(bd) bd.classList.remove('active'); };
     const settingsTab = (pane)=>()=>{
@@ -15572,12 +15595,14 @@ async function checkAndRecordAction(actionType) {
       if(ba && ba.classList.contains('active')) document.querySelector('.zone-tab[data-zone="anemos"]').click(); };
     S.push({ sel:null, title:'本次更新導覽 ✨',
       body:'這次更新了天氣、緊湊模式與一般 NM 的回報，帶你看一下位置。' });
+    S.push({ sel:'#statusStripRow .strip-active', title:'進行中', before:closeSettings,
+      body:'進行中的 NM 會標示島名與等級，點旁邊的地圖按鈕可以查看位置。' });
     S.push({ sel:'#zoneTabs', title:'分頁天氣', before:closeSettings,
       body:'島名旁邊會顯示現在的天氣，以及下一個天氣和開始時間。' });
     S.push({ sel:'#weatherCard', title:'天氣查詢', before:closeSettings,
       body:'點這裡可以查詢指定天氣或連續天氣的時段，常用條件可以加入最愛。原本的 24 小時預報也在裡面。' });
     S.push({ sel:'.zone-content.active .density-switch, .density-switch', title:'緊湊模式', before:toIsland,
-      body:'切換到緊湊會列出該島全部 NM，可觸發的排在前面。一般 NM 的出現與死亡也在這裡回報。' });
+      body:'切換到緊湊會列出該島全部 NM，可觸發的排在前面。回報出現後，同一列會換成死亡、取消與修正按鈕。' });
     S.push({ sel:'.settings-tab[data-pane="sound"]', title:'提示音', before:settingsTab('sound'),
       body:'新增聊天室提示音與更多音效，八寶島主、一般 NM 和四座島可以分開設定。' });
     S.push({ sel:'#otherNmShowRow', title:'進行中顯示一般 NM', before:settingsTab('other'),
