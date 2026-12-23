@@ -3864,8 +3864,6 @@ const WX_ICON = {
   .nm-table-c tr.cd .cc-time{color:#ff8a72;}
   .nm-table-c tr.waiting .cc-time{color:#ffce6a;}
   .nm-table-c tr.ready .cc-time{color:#7fe89d;}
-  .nm-table-c .cc-pic{width:64px;padding:4px 0 4px 10px;}
-  .cc-pic img,.cc-pic .nm-mascot{display:block;width:64px;height:36px;object-fit:cover;}
   .nm-banner .nm-mascot{display:block;height:100%;margin:0 auto;}
   .nm-confirm-img-slot .nm-mascot{display:block;width:100%;height:100%;}
   .cc-kill{background:rgba(168,58,58,0.35);border:1px solid rgba(217,83,79,0.7);color:#f5c6bd;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font-cjk);}
@@ -3907,19 +3905,16 @@ const WX_ICON = {
     .nm-table-c,.nm-table-c thead,.nm-table-c tbody{display:block;}
     .nm-table-c thead tr{display:flex;}
     .nm-table-c thead th:not(.cc-sortable){display:none;}
-    .nm-table-c tbody tr{display:grid;grid-template-columns:80px minmax(0,1fr) auto;grid-template-areas:"pic nm time" "pic mob map" "cond cond cond" "last last last" "act act act";gap:6px 10px;align-items:center;margin-bottom:8px;padding:10px;border:1px solid var(--border);border-left-width:4px;border-radius:4px;}
+    .nm-table-c tbody tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"lv nm time" "zone mob map" "cond cond cond" "last last last" "act act act";gap:6px 10px;align-items:center;margin-bottom:8px;padding:10px;border:1px solid var(--border);border-left-width:4px;border-radius:4px;}
     .nm-table-c tbody tr td{display:block;width:auto;padding:0;background:none !important;border:none !important;box-shadow:none !important;}
     .nm-table-c tbody tr.cd{background:rgba(232,105,74,0.16);border-color:rgba(232,105,74,0.4);border-left-color:var(--cooldown);}
     .nm-table-c tbody tr.waiting{background:rgba(232,184,74,0.15);border-color:rgba(232,184,74,0.4);border-left-color:var(--waiting);}
     .nm-table-c tbody tr.ready{background:rgba(95,214,131,0.18);border-color:rgba(95,214,131,0.45);border-left-color:var(--ready);}
-    .nm-table-c tbody .cc-pic{grid-area:pic;width:auto;padding:0;}
-    .nm-table-c tbody .cc-lv,.nm-table-c tbody .cc-zone{grid-area:pic;z-index:1;justify-self:start;width:auto;padding:1px 5px;font-size:11px;background:rgba(10,14,26,0.82) !important;}
-    .nm-table-c tbody .cc-lv{align-self:end;}
-    .nm-table-c tbody .cc-zone{align-self:start;}
+    .nm-table-c tbody .cc-lv{grid-area:lv;width:auto;}
+    .nm-table-c tbody .cc-zone{grid-area:zone;}
     .nm-table-c tbody .cc-nm{grid-area:nm;}
     .nm-table-c tbody .cc-time{grid-area:time;text-align:right;}
     .nm-table-c tbody .cc-mob{grid-area:mob;font-size:13px;white-space:normal;}
-    .cc-pic img,.cc-pic .nm-mascot{width:80px;height:45px;}
     .nm-table-c tbody .cc-mapcell{grid-area:map;text-align:right;}
     .nm-table-c tbody .cc-condcell{grid-area:cond;}
     .nm-table-c tbody .cc-last{grid-area:last;}
@@ -11622,7 +11617,6 @@ async function checkAndRecordAction(actionType) {
     const c = MASCOT_COLOR[findZoneOfNm(nmId)] || '#8fc8a3';
     return `<svg class="nm-mascot" viewBox="0 0 200 200" aria-hidden="true"><g fill="${c}" stroke="#0a0e1a" stroke-width="6" stroke-linejoin="round"><path d="M62 62 48 18 92 48Z M138 62l14-44-44 30Z"/><path d="M100 38c52 0 76 44 76 90 0 42-32 56-76 56s-76-14-76-56c0-46 24-90 76-90Z"/></g><g fill="#fff" stroke="#0a0e1a" stroke-width="5"><circle cx="74" cy="100" r="19"/><circle cx="126" cy="100" r="19"/></g><g fill="#0a0e1a"><circle cx="79" cy="103" r="9"/><circle cx="121" cy="103" r="9"/></g><path d="M78 138q22 16 44 0" fill="none" stroke="#0a0e1a" stroke-width="6" stroke-linecap="round"/></svg>`;
   }
-  const nmThumbHtml = (nm) => NM_NO_PIC.has(nm.id) ? mascotSvg(nm.id) : `<img src="nm/thumb/${nm.id}.webp" alt="" width="80" height="45" loading="lazy">`;
   const nmBannerHtml = (nm) => NM_NO_PIC.has(nm.id) ? mascotSvg(nm.id) : `<img src="${NM_IMG[nm.id] || `nm/${nm.id}.webp`}" alt="${nm.name}" loading="lazy">`;
 
   function renderCardInner(nm) {
@@ -11655,13 +11649,13 @@ async function checkAndRecordAction(actionType) {
       <button class="report-btn" data-action="report" data-nm="${nm.id}">⚔ 出現回報</button>
       ${isOther ? `<button class="manual-time-btn" data-action="kill-other" data-nm="${nm.id}" style="display:none;">☠ 死亡回報</button>` : ''}
       <button class="manual-time-btn" data-action="manual-time" data-nm="${nm.id}">✎ 手動輸入時間</button>
-  const ZONE_SHORT = { anemos:'常風', pagos:'恆冰', pyros:'湧火', hydatos:'豐水' };
       <button class="reset-btn" data-action="reset-single" data-nm="${nm.id}" style="display:none;">取消此次回報</button>
     `;
   }
 
   // Update only the dynamic parts of all visible cards
   /* ----------- ACTIVE PANEL RENDERING ----------- */
+  const ZONE_SHORT = { anemos:'常風', pagos:'恆冰', pyros:'湧火', hydatos:'豐水' };
   function findNmData(nmId) {
     for (const [zoneId, zoneData] of Object.entries(NM_DATA)) {
       const nm = zoneData.nms.find(n => n.id === nmId);
@@ -13688,14 +13682,14 @@ async function checkAndRecordAction(actionType) {
       });
     });
 
-        const mapBtn = e.target.closest('button[data-action="nm-map"]');
-        if (mapBtn) { window.showMapPlaceholder(mapBtn.dataset.nm); return; }
     // status strip (left section): kill button & pull input — events delegated from stripActiveBody
     const apBody = document.getElementById('stripActiveBody');
     if (apBody) {
       apBody.addEventListener('click', (e) => {
         const otherBtn = e.target.closest('button[data-action="kill-other"]');
         if (otherBtn) { confirmOtherKill(otherBtn.dataset.nm); return; }
+        const mapBtn = e.target.closest('button[data-action="nm-map"]');
+        if (mapBtn) { window.showMapPlaceholder(mapBtn.dataset.nm); return; }
         // kill current-island event
         const btn = e.target.closest('button[data-action="kill-event"]');
         if (btn) {
@@ -14910,7 +14904,6 @@ async function checkAndRecordAction(actionType) {
         const mob=nm.mob ? `<span class="cc-moblv" title="觸發怪等級">Lv${nm.level+5}</span><span>${nm.mob}</span>` : '';
         return `<tr class="${d.cls}" data-ccrow="${nm.id}" data-cczone="${zid}">
           <td class="cc-lv">Lv${nm.level}</td>
-          <td class="cc-pic">${nmThumbHtml(nm)}</td>
           <td class="cc-nm"><b>${nm.name}</b><span class="nk">${nm.nickname||''}</span> ${roleTag}</td>
           ${showZone?`<td class="cc-zone">${ZONE_SHORT[zid]||''}</td>`:''}
           <td class="cc-mapcell"><button class="cc-map" data-nm="${nm.id}" title="地圖位置">🗺️</button></td>
@@ -14923,7 +14916,7 @@ async function checkAndRecordAction(actionType) {
       }).join('');
       return `<table class="nm-table-c"><thead><tr>
         <th class="cc-sortable" data-sort="level"><span class="cc-th-in">等級<span class="cc-arrow">${arrow('level')}</span></span></th>
-        <th></th><th>NM</th>${showZone?'<th>島嶼</th>':''}<th>位置</th><th>觸發怪</th><th>NM 條件</th><th class="cc-last">上次出現回報</th>
+        <th>NM</th>${showZone?'<th>島嶼</th>':''}<th>位置</th><th>觸發怪</th><th>NM 條件</th><th class="cc-last">上次出現回報</th>
         <th class="cc-sortable" data-sort="time"><span class="cc-th-in">計時<span class="cc-arrow">${arrow('time')}</span></span></th>
         <th></th></tr></thead><tbody>${body}</tbody></table>`;
     }
