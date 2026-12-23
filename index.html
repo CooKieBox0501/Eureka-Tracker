@@ -15384,9 +15384,9 @@ async function checkAndRecordAction(actionType) {
 
   // ════════════════ v2.7.5: 即時聊天室（全站單一房間）════════════════
   const chatRef = db.ref(`${DATA_ROOT}/chat`);
-  const CHAT_EXPIRY_MS = 20 * 60 * 1000;         // 顯示：訊息 20 分鐘後從聊天室畫面消失
+  const CHAT_EXPIRY_MS = 6 * 60 * 60 * 1000;     // 顯示：訊息 6 小時後從聊天室畫面消失
   const CHAT_RETENTION_MS = 24 * 60 * 60 * 1000; // 資料：實際保留 24 小時後才刪除（供事後回顧／每日整理）
-  const CHAT_LIMIT = 50;                     // 顯示最近 50 則
+  const CHAT_LIMIT = 500;                    // 顯示最近 500 則
   const CHAT_MAXLEN = 200;
   const CHAT_LAST_READ_KEY = 'chat_last_read';
   let chatCache = [];
@@ -15573,7 +15573,7 @@ async function checkAndRecordAction(actionType) {
 
   function pruneChatExpired(){
     // 已登入者順手刪除「超過 24 小時」的訊息（best-effort；規則允許任何登入者刪 >20 分鐘的訊息）。
-    // 注意：只刪 24 小時以上，20 分鐘~24 小時的訊息保留在資料庫供事後回顧／每日整理，只是不顯示在畫面上。
+    // 注意：只刪 24 小時以上，6~24 小時的訊息保留在資料庫供事後回顧／每日整理，只是不顯示在畫面上。
     if (!((typeof isLoggedIn==='function') && isLoggedIn())) return;
     const cut = Date.now() - CHAT_RETENTION_MS;
     chatCache.forEach(m=>{ if (m.ts && m.ts < cut) chatRef.child(m.id).remove().catch(()=>{}); });
@@ -15702,7 +15702,7 @@ async function checkAndRecordAction(actionType) {
     <input type="text" id="chatInput" maxlength="200" placeholder="登入後即可發言…" disabled>
     <button class="chat-send-btn" id="chatSendBtn" type="button" disabled>送出</button>
   </div>
-  <div class="chat-foot" id="chatFoot">訊息 20 分鐘後自動清除 · 連結以純文字顯示</div>
+  <div class="chat-foot" id="chatFoot">顯示 6 小時內的訊息 · 連結以純文字顯示</div>
 </div>
 
 <!-- 新手教學（簡版，互動導覽於最後一波）-->
