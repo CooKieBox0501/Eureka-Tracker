@@ -1856,6 +1856,26 @@ const WX_ICON = {
   .as-empty{ color:var(--ink-faded); font-size:12px; padding:6px 0; }
   .as-more{ margin-top:8px; background:none; border:1px solid var(--border-light); color:var(--ink); font-size:12px; padding:5px 10px; border-radius:6px; cursor:pointer; font-family:var(--font-cjk); }
   .as-more:hover{ border-color:var(--gold); color:var(--gold-bright); }
+  /* 導覽觀看紀錄 */
+  .tour-log-bar{ display:flex; gap:10px; align-items:center; margin-bottom:12px; }
+  .tour-log-sum{ font-size:14px; color:var(--ink); margin-bottom:10px; }
+  .tour-log-sum strong{ font-size:22px; color:var(--gold-bright); }
+  .tour-log-bar-chart{ display:flex; gap:2px; height:10px; margin-bottom:10px; }
+  .tour-log-groups{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+  .tour-log-group{ display:inline-flex; align-items:center; gap:6px; padding:6px 10px; background:none; border:1px solid var(--border); color:var(--ink); font-family:var(--font-cjk); font-size:12px; cursor:pointer; }
+  .tour-log-group:hover, .tour-log-group.active{ border-color:var(--gold); }
+  .tour-log-group i{ width:9px; height:9px; }
+  .tour-log-group b{ color:var(--ink-bright); }
+  .tour-log-note{ font-size:12px; line-height:1.6; color:var(--ink-faded); margin-bottom:10px; }
+  .tour-log-meta{ font-size:12px; color:var(--ink-faded); white-space:nowrap; }
+  .tour-log-tag{ width:64px; text-align:right; font-size:12px; font-weight:700; white-space:nowrap; }
+  .tour-log-time{ width:84px; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  @media (max-width:560px){
+    #tourLogBody .as-row{ flex-wrap:wrap; gap:2px 10px; padding:6px 0; }
+    #tourLogBody .as-nm{ flex:1 1 60%; }
+    #tourLogBody .tour-log-meta{ order:3; flex:1; }
+    #tourLogBody .tour-log-time{ order:4; }
+  }
   .admin-stats {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -5046,6 +5066,7 @@ const WX_ICON = {
       <button class="admin-tab" data-tab="announce">📢 公告</button>
       <button class="admin-tab" data-tab="memo">📝 備忘錄</button>
       <button class="admin-tab" data-tab="stats">📈 統計紀錄</button>
+      <button class="admin-tab" data-tab="tours">🧭 導覽紀錄</button>
     </div>
 
     <!-- Overview tab -->
@@ -5147,6 +5168,14 @@ const WX_ICON = {
         <button class="modal-btn primary" id="addMemoBtn">新增</button>
       </div>
       <div id="adminMemoList" class="admin-memo-list"></div>
+    </div>
+
+    <div class="admin-tab-content" data-content="tours">
+      <div class="tour-log-bar">
+        <select id="tourLogKey" class="sound-select" aria-label="導覽版本"></select>
+        <button class="admin-action-btn" id="tourLogReload">重新讀取</button>
+      </div>
+      <div id="tourLogBody"></div>
     </div>
 
     <div class="admin-tab-content" data-content="stats">
@@ -8095,6 +8124,7 @@ async function processAuthCallback() {
       attachUserFlagListener();
       await initUserTracking();
       attachSoundPrefsListener();
+      if (window.syncTourLog) window.syncTourLog();
       // Detect existing triggering choice (e.g. another tab) from current data
       triggeringMyChoice = findMyTriggeringChoice();
       updateUpcomingPanel();
@@ -8133,6 +8163,7 @@ async function processAuthCallback() {
       return;
     }
     if (fbUser && currentUser) {
+      if (window.syncTourLog) window.syncTourLog();
       // Firebase auth (re)established after a page reload — wire up listeners that
       // require auth.currentUser to be present. On a fresh reload, boot() runs before
       // Firebase finishes restoring the session, so these listeners didn't attach then.
@@ -10436,6 +10467,89 @@ async function checkAndRecordAction(actionType) {
     if (tab === 'announce') { if(typeof renderVoteResults==='function') renderVoteResults(); }
     if (tab === 'memo') renderMemoList();
     if (tab === 'stats') renderAdminStats();
+    if (tab === 'tours') loadTourLogs();
+  }
+
+  /* ----------- 導覽觀看紀錄 ----------- */
+  const TOUR_READ_STEP_MS = 2000;   // 一步停留滿 2 秒算有看
+  const TOUR_READ_RATIO = 0.8;      // 頭尾以外的步驟有八成有看，整份導覽算看完
+  const TOUR_OPEN_MS = 10 * 60 * 1000;
+  const TOUR_RESULTS = [
+    ['read', '看完', 'var(--ready)'],
+    ['rush', '快速點完', 'var(--gold)'],
+    ['skip', '略過', 'var(--cooldown)'],
+    ['left', '中途離開', 'var(--ink-faded)'],
+    ['open', '觀看中', 'var(--el-ice)'],
+  ];
+  window.tourResult = function(rec){
+    if (rec.status === 'skip') return 'skip';
+    if (rec.status !== 'done') return Date.now() - rec.at < TOUR_OPEN_MS ? 'open' : 'left';
+    const mid = Object.values(rec.steps || {}).slice(1, -1);
+    const seen = mid.filter(ms => ms >= TOUR_READ_STEP_MS).length;
+    return seen >= mid.length * TOUR_READ_RATIO ? 'read' : 'rush';
+  };
+  function tourTime(ms){
+    const sec = Math.round((ms || 0) / 1000);
+    return sec < 60 ? `${sec} 秒` : `${Math.floor(sec / 60)} 分 ${sec % 60} 秒`;
+  }
+  let tourLogCache = null, tourLogFilter = '';
+  async function loadTourLogs(){
+    const body = document.getElementById('tourLogBody');
+    if (!body) return;
+    const keySel = document.getElementById('tourLogKey');
+    if (!keySel.dataset.wired) {
+      keySel.dataset.wired = '1';
+      keySel.addEventListener('change', renderTourLogs);
+      document.getElementById('tourLogReload').addEventListener('click', loadTourLogs);
+      body.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-tour-filter]');
+        if (!btn) return;
+        tourLogFilter = tourLogFilter === btn.dataset.tourFilter ? '' : btn.dataset.tourFilter;
+        renderTourLogs();
+      });
+    }
+    body.innerHTML = '<div class="as-empty">讀取中…</div>';
+    try {
+      const all = (await userMetaRef.once('value')).val() || {};
+      tourLogCache = Object.entries(all).filter(([, m]) => m && m.tours).map(([uid, m]) => [uid, m.tours]);
+    } catch (err) {
+      console.error('[tour] load failed:', err);
+      body.innerHTML = '<div class="as-empty">讀取失敗，請確認已用站長帳號登入後再試一次。</div>';
+      return;
+    }
+    const keys = [...new Set(tourLogCache.flatMap(([, t]) => Object.keys(t)))]
+      .sort((a, b) => (a === 'start') - (b === 'start') || b.localeCompare(a, 'en', { numeric: true }));
+    const old = keySel.value;
+    keySel.innerHTML = keys.map(k => `<option value="${escapeHtml(k)}">${k === 'start' ? '新手教學' : escapeHtml(k.replace(/_/g, '.')) + ' 更新導覽'}</option>`).join('');
+    if (keys.includes(old)) keySel.value = old;
+    renderTourLogs();
+  }
+  function renderTourLogs(){
+    const body = document.getElementById('tourLogBody');
+    const key = document.getElementById('tourLogKey').value;
+    const rows = (tourLogCache || []).filter(([, t]) => t[key])
+      .map(([uid, t]) => ({ uid, rec: t[key], result: window.tourResult(t[key]) }))
+      .sort((a, b) => b.rec.at - a.rec.at);
+    if (!rows.length) { body.innerHTML = '<div class="as-empty">還沒有紀錄。</div>'; return; }
+    const groups = TOUR_RESULTS.map(([id, label, color]) => ({ id, label, color, list: rows.filter(r => r.result === id) }));
+    const pct = n => Math.round(n / rows.length * 100);
+    const reads = groups[0].list.map(r => r.rec.ms).sort((a, b) => a - b);
+    const mid = reads.length >> 1;
+    const median = reads.length ? (reads.length % 2 ? reads[mid] : (reads[mid - 1] + reads[mid]) / 2) : null;
+    const labels = Object.fromEntries(TOUR_RESULTS.map(([id, label, color]) => [id, [label, color]]));
+    const shown = tourLogFilter ? rows.filter(r => r.result === tourLogFilter) : rows;
+    body.innerHTML = `
+      <div class="tour-log-sum"><strong>${pct(reads.length)}%</strong> 的人看完導覽，共 ${rows.length} 人有紀錄${median === null ? '' : `，看完的人花費時間中位數為 ${tourTime(median)}`}</div>
+      <div class="tour-log-bar-chart">${groups.filter(g => g.list.length).map(g => `<span style="flex:${g.list.length};background:${g.color}" title="${g.label} ${g.list.length} 人"></span>`).join('')}</div>
+      <div class="tour-log-groups">${groups.map(g => `<button class="tour-log-group${tourLogFilter === g.id ? ' active' : ''}" data-tour-filter="${g.id}" aria-pressed="${tourLogFilter === g.id}"><i style="background:${g.color}"></i>${g.label} <b>${g.list.length}</b> 人 · ${pct(g.list.length)}%</button>`).join('')}</div>
+      <p class="tour-log-note">每步停留滿 2 秒算有看。走到最後，且頭尾以外的步驟有八成以上有看，歸在「看完」，其餘歸在「快速點完」。分頁切到背景的時間不計。未登入的訪客在登入後才會列入。</p>
+      ${shown.map(({ uid, rec, result }) => {
+        const u = adminUsersCache[uid] || {};
+        return `<div class="as-row"><span class="as-nm">${escapeHtml(u.name || uid)}</span>
+          <span class="tour-log-meta">第 ${Number(rec.step) || 0} / ${Number(rec.total) || 0} 步 · ${new Date(rec.at).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })}</span>
+          <span class="tour-log-tag" style="color:${labels[result][1]}">${labels[result][0]}</span>
+          <span class="as-vl tour-log-time">${tourTime(rec.ms)}</span></div>`;
+      }).join('') || '<div class="as-empty">沒有符合的紀錄。</div>'}`;
   }
 
   function renderAdminStats(){
@@ -15630,6 +15744,7 @@ async function checkAndRecordAction(actionType) {
     const arrow=document.getElementById('tourArrow');
     const st=steps[idx];
     if(!st){ end(); return; }
+    logStep();
     if (st.before) { try{ st.before(); }catch(e){} }
     setDemoCard(!!st.demoCard);
     document.getElementById('tourStepNo').textContent = `步驟 ${idx+1} / ${steps.length}`;
@@ -15695,7 +15810,64 @@ async function checkAndRecordAction(actionType) {
     updateActivePanel();
   }
 
+  // 導覽觀看紀錄：每一步的停留時間（分頁在背景時不計），先存在瀏覽器，登入後寫入 userMeta/<uid>/tours
+  const LOG_KEY = 'tour_log_pending';
+  let log = null, logIdx = 0, logMark = 0;
+  function logTick(){
+    if (!log) return;
+    const now = Date.now();
+    if (logMark) log.steps[logIdx] += now - logMark;
+    logIdx = Math.min(idx, log.total - 1);
+    logMark = document.hidden ? 0 : now;
+    log.step = Math.max(log.step, logIdx + 1);
+    log.ms = log.steps.reduce((a, b) => a + b, 0);
+    log.at = now;
+  }
+  function logSave(){
+    try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); } catch(e){}
+    window.syncTourLog();
+  }
+  function logBegin(kind){
+    log = null;
+    if (typeof TEST_MODE !== 'undefined' && TEST_MODE) return;
+    const now = Date.now();
+    log = { id: now.toString(36) + Math.random().toString(36).slice(2, 6),
+      key: kind === 'start' ? 'start' : APP_VERSION.replace(/\./g, '_'),
+      status: 'open', step: 1, total: steps.length, ms: 0, steps: steps.map(() => 0), startedAt: now, at: now };
+    logIdx = 0; logMark = 0;
+  }
+  function logStep(){
+    if (!log) return;
+    const moved = !logMark || logIdx !== idx;
+    logTick();
+    if (moved) logSave();
+  }
+  function logEnd(){
+    if (!log) return;
+    logTick();
+    // 停在最後一步時不論用哪種方式關閉，都算走到最後
+    log.status = idx >= log.total - 1 ? 'done' : 'skip';
+    logSave();
+    log = null;
+  }
+  document.addEventListener('visibilitychange', logTick);
+
+  window.syncTourLog = function(){
+    try {
+      if (!currentUser || !auth.currentUser) return;
+      const raw = localStorage.getItem(LOG_KEY);
+      if (!raw) return;
+      const { key, ...rec } = JSON.parse(raw);
+      // 已經有看完的紀錄時保留原本那筆，重看或換裝置略過不會蓋掉
+      userMetaRef.child(currentUser.id).child('tours').child(key)
+        .transaction(cur => (cur && cur.id !== rec.id && window.tourResult(cur) === 'read') ? undefined : rec)
+        .then(() => { if (localStorage.getItem(LOG_KEY) === raw) localStorage.removeItem(LOG_KEY); })
+        .catch(err => console.error('[tour] log failed:', err));
+    } catch(e){ console.error('[tour] log failed:', e); }
+  };
+
   function end(){
+    logEnd();
     showToken++;
     setDemoCard(false);
     document.getElementById('tourOverlay').classList.remove('active');
@@ -15707,6 +15879,7 @@ async function checkAndRecordAction(actionType) {
   window.startTour = function(){
     steps = buildSteps(); idx = 0;
     if (!steps.length) return;
+    logBegin('start');
     window.addEventListener('resize', onResize);
     show();
   };
@@ -15715,6 +15888,7 @@ async function checkAndRecordAction(actionType) {
   window.startUpdateTour = function(){
     steps = buildUpdateSteps(); idx = 0;
     if (!steps.length) return;
+    logBegin('update');
     window.addEventListener('resize', onResize);
     show();
   };
